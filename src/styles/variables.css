@@ -1,0 +1,25 @@
+:root {
+  /* Cores - A definir com equipe */
+  --color-primary: ;
+  --color-secondary: ;
+  --color-success: ;
+  --color-danger: ;
+  --color-warning: ;
+
+  /* Espaçamentos - A definir */
+  --spacing-xs: ;
+  --spacing-sm: ;
+  --spacing-md: ;
+  --spacing-lg: ;
+  --spacing-xl: ;
+
+  /* Tipografia - A definir */
+  --font-family-primary: ;
+  --font-size-base: ;
+
+  /* Bordas - A definir */
+  --border-radius: ;
+
+  /* Sombras - A definir */
+  --shadow-sm: ;
+}
