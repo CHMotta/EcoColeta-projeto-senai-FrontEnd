@@ -1,0 +1,33 @@
+.color-scheme-toggle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid var(--border-default);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-base);
+  padding: 0;
+}
+
+.color-indicator {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transition: all var(--transition-base);
+}
+
+.color-indicator.cyan {
+  background: linear-gradient(135deg, var(--cyan-400), var(--cyan-600));
+}
+
+.color-indicator.purple {
+  background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
+}
+
+.color-scheme-toggle:hover {
+  transform: scale(1.1);
+  border-color: var(--border-hover);
+}
