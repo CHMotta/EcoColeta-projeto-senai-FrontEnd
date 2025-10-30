@@ -235,6 +235,24 @@
   margin-top: var(--spacing-1);
 }
 
+.login-link {
+  text-align: center;
+  margin-top: var(--spacing-6);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.login-link a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-base);
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .register-card {
     padding: var(--spacing-4);

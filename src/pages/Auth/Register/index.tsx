@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Input } from '@atoms/Input';
 import { Select } from '@atoms/Select';
 import { ThemeToggle } from '@atoms/ThemeToggle';
@@ -397,6 +398,11 @@ export const RegisterPage = () => {
               </div>
             )}
           </form>
+
+          {/* Link para login */}
+          <p className="login-link">
+            Já tem conta? <Link to="/login">Faça login</Link>
+          </p>
         </div>
       </div>
     </div>
