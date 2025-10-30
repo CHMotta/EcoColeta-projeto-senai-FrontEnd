@@ -13,6 +13,8 @@ export const LoginPage = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [generalError, setGeneralError] = useState('');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -21,9 +23,12 @@ export const LoginPage = () => {
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
+    if (generalError) {
+      setGeneralError('');
+    }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
 
@@ -33,8 +38,14 @@ export const LoginPage = () => {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
-      console.log('Formulário válido:', formData);
-      // Integração com backend 
+      setLoading(true);
+      setGeneralError('');
+
+      setTimeout(() => {
+        console.log('Formulário válido:', formData);
+        setLoading(false);
+        // Integração com backend 
+      }, 1500);
     }
   };
 
@@ -82,11 +93,20 @@ export const LoginPage = () => {
             />
 
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary">
-                Logar
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={loading || !formData.username || !formData.password}
+              >
+                {loading ? 'Entrando...' : 'Logar'}
               </button>
             </div>
           </form>
+
+          {/* Mensagem de erro geral */}
+          {generalError && (
+            <p className="error-message-general">{generalError}</p>
+          )}
 
           {/* Link para cadastro */}
           <p className="signup-link">

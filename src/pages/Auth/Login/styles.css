@@ -91,6 +91,24 @@
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
+}
+
+.btn:disabled:hover {
+  transform: none;
+  box-shadow: var(--shadow-base);
+}
+
+.error-message-general {
+  text-align: center;
+  color: var(--error-light);
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-3);
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  animation: shake 0.5s ease-in-out;
 }
 
 .signup-link {
