@@ -1,7 +1,7 @@
-import { RegisterPage } from '@pages/Auth/Register';
+import { LoginPage } from '@pages/Auth/Login';
 
 function App() {
-  return <RegisterPage />;
+  return <LoginPage />;
 }
 
 export default App
