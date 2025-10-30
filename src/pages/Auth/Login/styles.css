@@ -60,21 +60,20 @@
 }
 
 .form-actions {
-  display: flex;
-  gap: var(--spacing-4);
-  justify-content: center;
+  width: 100%;
   margin-top: var(--spacing-4);
 }
 
 .btn {
-  padding: var(--spacing-3) var(--spacing-6);
+  display: block;
+  margin: 0 auto;
+  padding: var(--spacing-3) var(--spacing-8);
   border-radius: var(--radius-lg);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-base);
   border: none;
   cursor: pointer;
   transition: all var(--transition-base);
-  min-width: 200px;
 }
 
 .btn-primary {
@@ -132,10 +131,6 @@
 @media (max-width: 768px) {
   .login-card {
     padding: var(--spacing-4);
-  }
-
-  .btn {
-    width: 100%;
   }
 
   .toggles-container {

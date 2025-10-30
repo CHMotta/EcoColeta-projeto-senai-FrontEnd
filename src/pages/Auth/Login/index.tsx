@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Input } from '@atoms/Input';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
@@ -110,7 +111,7 @@ export const LoginPage = () => {
 
           {/* Link para cadastro */}
           <p className="signup-link">
-            Ainda não tem conta? <a href="/cadastro">Cadastre-se</a>
+            Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
           </p>
         </div>
       </div>
