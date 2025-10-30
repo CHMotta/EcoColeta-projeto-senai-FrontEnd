@@ -3,18 +3,16 @@ import './styles.css';
 export const WaveBackground = () => {
   return (
     <div className="wave-container">
-      <svg className="wave wave-1" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <path
-          fill="currentColor"
-          d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,133.3C672,139,768,181,864,181.3C960,181,1056,139,1152,117.3C1248,96,1344,96,1392,96L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-        />
-      </svg>
-      <svg className="wave wave-2" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <path
-          fill="currentColor"
-          d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,218.7C672,235,768,245,864,234.7C960,224,1056,192,1152,181.3C1248,171,1344,181,1392,186.7L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-        />
-      </svg>
+      {/* Círculos decorativos nos cantos */}
+      <div className="corner-circle corner-top-left"></div>
+      <div className="corner-circle corner-top-right"></div>
+      <div className="corner-circle corner-bottom-left"></div>
+      <div className="corner-circle corner-bottom-right"></div>
+
+      {/* Círculos decorativos flutuantes */}
+      <div className="circle circle-1"></div>
+      <div className="circle circle-2"></div>
+      <div className="circle circle-3"></div>
     </div>
   );
 };
