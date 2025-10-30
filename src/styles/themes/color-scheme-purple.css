@@ -1,0 +1,24 @@
+[data-color-scheme="purple"] {
+  /* Cores Principais */
+  --color-primary: var(--purple-500);
+  --color-primary-hover: var(--purple-600);
+  --color-primary-active: var(--purple-700);
+  --color-primary-light: var(--purple-100);
+  --color-primary-lighter: var(--purple-50);
+
+  /* Gradientes */
+  --gradient-primary: linear-gradient(135deg, var(--purple-400) 0%, var(--purple-600) 100%);
+  --gradient-accent: linear-gradient(135deg, var(--purple-300) 0%, var(--purple-500) 50%, var(--purple-700) 100%);
+
+  /* Cores de Ação */
+  --color-accent: var(--purple-400);
+  --color-accent-hover: var(--purple-500);
+
+  /* Componentes */
+  --button-primary-bg: var(--purple-500);
+  --button-primary-hover: var(--purple-600);
+  --button-primary-text: var(--neutral-0);
+
+  /* Glow/Destaque */
+  --color-glow: var(--shadow-glow-purple);
+}

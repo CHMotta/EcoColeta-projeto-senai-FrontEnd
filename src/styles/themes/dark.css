@@ -1,0 +1,30 @@
+[data-theme="dark"] {
+  /* Backgrounds */
+  --bg-primary: var(--neutral-1000);      
+  --bg-secondary: var(--neutral-950);     
+  --bg-tertiary: var(--neutral-900);      
+  --bg-card: var(--neutral-900);
+  --bg-hover: var(--neutral-800);
+  --bg-selected: var(--neutral-800);
+
+  /* Superfícies elevadas */
+  --surface-1: rgba(255, 255, 255, 0.05);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --surface-3: rgba(255, 255, 255, 0.11);
+
+  /* Textos */
+  --text-primary: var(--neutral-50);
+  --text-secondary: var(--neutral-300);
+  --text-tertiary: var(--neutral-400);
+  --text-disabled: var(--neutral-600);
+  --text-inverse: var(--neutral-900);
+
+  /* Bordas */
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-hover: rgba(255, 255, 255, 0.2);
+  --border-focus: rgba(255, 255, 255, 0.3);
+
+  /* Overlays */
+  --overlay-backdrop: rgba(0, 0, 0, 0.7);
+  --overlay-sheet: rgba(0, 0, 0, 0.9);
+}

@@ -1,0 +1,24 @@
+[data-color-scheme="cyan"] {
+  /* Cores Principais */
+  --color-primary: var(--cyan-500);
+  --color-primary-hover: var(--cyan-600);
+  --color-primary-active: var(--cyan-700);
+  --color-primary-light: var(--cyan-100);
+  --color-primary-lighter: var(--cyan-50);
+
+  /* Gradientes */
+  --gradient-primary: linear-gradient(135deg, var(--cyan-400) 0%, var(--cyan-600) 100%);
+  --gradient-accent: linear-gradient(135deg, var(--cyan-300) 0%, var(--cyan-500) 50%, var(--cyan-700) 100%);
+
+  /* Cores de Ação */
+  --color-accent: var(--cyan-400);
+  --color-accent-hover: var(--cyan-500);
+
+  /* Componentes */
+  --button-primary-bg: var(--cyan-500);
+  --button-primary-hover: var(--cyan-600);
+  --button-primary-text: var(--neutral-0);
+
+  /* Glow/Destaque */
+  --color-glow: var(--shadow-glow-cyan);
+}
