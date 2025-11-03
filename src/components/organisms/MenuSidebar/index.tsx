@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
+/*import "../../../styles/global.css";*/
 import "./styles.css";
 
 const MenuSidebar: React.FC = () => {
@@ -32,11 +33,13 @@ const MenuSidebar: React.FC = () => {
 
   return (
     <aside className="menu-sidebar">
+      {/* Cabeçalho */}
       <div className="menu-top">
-        <div 
+        <div
           className="menu-brand"
           onClick={() => handleNavigate("/dashboard")}
-          role="button">
+          role="button"
+        >
           <h3>EcoColeta</h3>
         </div>
 
@@ -45,13 +48,14 @@ const MenuSidebar: React.FC = () => {
         </div>
       </div>
 
+      {/* Links */}
       <nav className="menu-links">
         {links.map((link, index) => (
           <div
             key={index}
             className="menu-link"
             onClick={() =>
-              link.action ? link.action() : handleNavigate (link.path)
+              link.action ? link.action() : handleNavigate(link.path)
             }
             role="button"
           >
@@ -60,6 +64,7 @@ const MenuSidebar: React.FC = () => {
         ))}
       </nav>
 
+      {/* Footer */}
       <div className="menu-footer">
         <small className="menu-user">
           {user ? `Olá, ${user.username}!` : "Usuário não autenticado"}
@@ -69,5 +74,5 @@ const MenuSidebar: React.FC = () => {
   );
 };
 
-export {MenuSidebar};
+export { MenuSidebar };
 export default MenuSidebar;

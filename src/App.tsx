@@ -5,7 +5,7 @@ import { RegisterPage } from '@pages/Auth/Register';
 import DashboardPage from './pages/Dashboard';
 
 const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
-  const user = localStorage.getItem('user');
+  const user = localStorage.getItem('User');
   return user ? children : <Navigate to="/login" replace />;
 };
 

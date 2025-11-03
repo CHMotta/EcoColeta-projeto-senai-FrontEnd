@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import MenuSidebar from "@/components/organisms/MenuSidebar";
-import { DashboardCard } from "@/components/organisms/DashboardCards";
 import "./styles.css";
 
 interface Solicitacao {
@@ -17,16 +16,14 @@ interface User {
 
 const DashboardPage: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
-
   const [solicitacoes, setSolicitacoes] = useState<Solicitacao[]>([]);
 
   useEffect(() => {
-    const stored = localStorage.getItem("user");
-    if (stored) {
-      setUser(JSON.parse(stored));
-    }
+    // Carrega usuário do localStorage
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) setUser(JSON.parse(storedUser));
 
-    // Mock fetch solicitacoes
+    // Mock de solicitações
     const mockSolicitacoes: Solicitacao[] = [
       { id: 1, tipo: "Coleta de Eletrônicos", data: "2024-06-01", status: "Pendente" },
       { id: 2, tipo: "Coleta de Móveis", data: "2024-06-05", status: "Concluído" },
@@ -37,50 +34,63 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="dashboard-container">
+      {/* Menu lateral */}
       <MenuSidebar />
 
+      {/* Conteúdo principal */}
       <main className="dashboard-main">
         <h2 className="dashboard-welcome">
-          {user?.username
-            ? `Seja bem-vindo ao Sistema de Coletas, ${user.username}!`
-            : "Seja bem-vindo ao Sistema de Coletas!"}
+          {user ? `Seja bem-vindo ao Sistema de Coletas, ${user.username}!` : "Bem-vindo ao Sistema de Coletas!"}
         </h2>
 
-        {/*cards de resumo */}
-
+        {/* Cards de resumo */}
         <section className="dashboard-cards">
-          <DashboardCard title="Total de Solicitações" value={12} icon={"📦"} />
-          <DashboardCard title="Materiais Coletados" value={45} icon={"♻️"} />
-          <DashboardCard title="Coletas Pendentes" value={3} icon={"⏳"} />
+          <div className="dashboard-card">
+            <span>📦</span>
+            <h3>Total de Solicitações</h3>
+            <p>12</p>
+          </div>
+          <div className="dashboard-card">
+            <span>♻️</span>
+            <h3>Materiais Coletados</h3>
+            <p>45</p>
+          </div>
+          <div className="dashboard-card">
+            <span>⏳</span>
+            <h3>Coletas Pendentes</h3>
+            <p>3</p>
+          </div>
         </section>
 
-        {/* ultimas solicitações */}
-
+        {/* Tabela de últimas solicitações */}
         <section className="dashboard-lastest">
           <h3>Últimas Solicitações</h3>
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Tipo</th>
-                <th>Data</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {solicitacoes.map((solicitacao) => (
-                <tr key={solicitacao.id}>
-                  <td>{solicitacao.id}</td>
-                  <td>{solicitacao.tipo}</td>
-                  <td>{solicitacao.data}</td>
-                  <td>{solicitacao.status}</td>
+          <div className="dashboard-table-wrapper">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tipo</th>
+                  <th>Data</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {solicitacoes.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.id}</td>
+                    <td>{s.tipo}</td>
+                    <td>{s.data}</td>
+                    <td>{s.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </main>
     </div>
   );
-}
+};
+
 export default DashboardPage;

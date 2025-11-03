@@ -1,41 +1,121 @@
+/* ===================================
+   VARIÁVEIS DE TEMA
+   =================================== */
+:root {
+  --color-background: #f5f5f5;
+  --color-surface: #fff;
+  --color-text: #333;
+  --color-primary-light: #e0f2f1;
+  --color-primary: #4caf50;
+  --radius-lg: 10px;
+}
+
+/* Tema claro */
+[data-theme="light"] {
+  --color-background: #f5f5f5;
+  --color-surface: #fff;
+  --color-text: #111;
+  --color-primary-light: #e0f2f1;
+}
+
+/* Tema escuro */
+[data-theme="dark"] {
+  --color-background: #121212;
+  --color-surface: #1e1e1e;
+  --color-text: #eee9e9;
+  --color-primary-light: #e0d6d6;
+}
+
+/* ===================================
+   LAYOUT PRINCIPAL
+   =================================== */
 .dashboard-container {
   display: flex;
   min-height: 100vh;
-  background: var(--color-background, #f5f5f5);
+  background: var(--color-background);
 }
 
+/* Menu lateral */
+.menu-sidebar {
+  width: 150px;
+  min-width: 200px;
+  background: var(--color-surface);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  padding: 1rem;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main da dashboard */
 .dashboard-main {
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
+/* ===================================
+   WELCOME / HEADER
+   =================================== */
 .dashboard-welcome {
   font-size: 1.5rem;
   font-weight: 600;
   margin-bottom: 2rem;
-  color: var(--color-text, #333);
+  color: var(--color-text);
 }
 
-/* Cards */
+/* ===================================
+   CARDS DE RESUMO
+   =================================== */
 .dashboard-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.5rem;
-  margin-bottom: 2rem;
 }
 
-/* Tabela */
-.dashboard-latest h3 {
+/* Card individual */
+.dashboard-card {
+  background: var(--color-surface);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dashboard-card h3 {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* ===================================
+   TABELA DE SOLICITAÇÕES
+   =================================== */
+.dashboard-lastest h3 {
   margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.dashboard-table-wrapper {
+  overflow-x: auto;
 }
 
 .dashboard-table {
-  width: 100%;
   border-collapse: collapse;
-  background: var(--color-surface, #fff);
-  border-radius: 10px;
-  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  min-width: 600px;
+  color: var(--color-text);
 }
 
 .dashboard-table th,
@@ -43,21 +123,38 @@
   padding: 0.8rem;
   text-align: left;
   border-bottom: 1px solid #ddd;
+  color: var(--color-text); 
 }
 
 .dashboard-table th {
-  background: var(--color-primary-light, #e0f2f1);
-  color: #333;
+  font-weight: 600; 
 }
 
 .dashboard-table tr:last-child td {
   border-bottom: none;
 }
 
-/* Responsividade */
+/* ===================================
+   RESPONSIVIDADE
+   =================================== */
+@media (max-width: 1024px) {
+  /* Menu lateral no topo */
+  .dashboard-container {
+    flex-direction:column;
+    height: auto;
+  }
+
+  .menu-sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
+}
+
 @media (max-width: 768px) {
   .dashboard-main {
     padding: 1rem;
+    gap: 1.5rem;
   }
 
   .dashboard-cards {
@@ -68,4 +165,40 @@
   .dashboard-table td {
     font-size: 0.9rem;
   }
+
+  .dashboard-table {
+    min-width: 500px;
+  }
+}
+
+/* ===================================
+   SCROLL SUAVE PARA TABLE
+   =================================== */
+.dashboard-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.dashboard-table-wrapper::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: 3px;
+}
+
+.dashboard-table-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ===================================
+   AJUSTES ADICIONAIS
+   =================================== */
+h2, h3, p {
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
 }
