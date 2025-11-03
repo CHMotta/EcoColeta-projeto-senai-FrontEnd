@@ -1,11 +1,18 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
-/*import "../../../styles/global.css";*/
+import {
+  Home,
+  ClipboardList,
+  LogOut,
+  Truck,
+  User,
+} from "lucide-react"; // Ícones modernos
 import "./styles.css";
 
 const MenuSidebar: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const raw = localStorage.getItem("user");
   const user = raw ? JSON.parse(raw) : null;
@@ -20,55 +27,60 @@ const MenuSidebar: React.FC = () => {
     navigate("/login");
   };
 
+  // Links dinâmicos conforme o perfil
   const links =
     perfil === "coletor"
       ? [
-          { name: "Solicitações", path: "/solicitacoes" },
-          { name: "Logout", action: handleLogout },
+          { name: "Dashboard", path: "/dashboard", icon: <Home /> },
+          { name: "Solicitações", path: "/solicitacoes", icon: <ClipboardList /> },
         ]
       : [
-          { name: "Minhas Solicitações", path: "/minhas-solicitacoes" },
-          { name: "Logout", action: handleLogout },
+          { name: "Dashboard", path: "/dashboard", icon: <Home /> },
+          { name: "Minhas Solicitações", path: "/minhas-solicitacoes", icon: <Truck /> },
+          { name: "Perfil", path: "/perfil", icon: <User /> },
         ];
 
   return (
     <aside className="menu-sidebar">
-      {/* Cabeçalho */}
-      <div className="menu-top">
-        <div
-          className="menu-brand"
-          onClick={() => handleNavigate("/dashboard")}
-          role="button"
-        >
-          <h3>EcoColeta</h3>
+      {/* ===== TOPO ===== */}
+      <div className="menu-logo" onClick={() => handleNavigate("/dashboard")}>
+        EcoColeta
+      </div>
+
+      {/* ===== LISTA DE LINKS ===== */}
+      <nav className="menu-list">
+        {links.map((link, index) => (
+          <div
+            key={index}
+            className={`menu-item ${
+              location.pathname === link.path ? "active" : ""
+            }`}
+            onClick={() => handleNavigate(link.path)}
+          >
+            {link.icon}
+            <span>{link.name}</span>
+          </div>
+        ))}
+      </nav>
+
+      {/* ===== RODAPÉ ===== */}
+      <div className="menu-footer">
+        <div className="menu-item menu-logout" onClick={handleLogout}>
+          <LogOut />
+          <span>Sair</span>
+        </div>
+
+        <div className="menu-user">
+          {user ? (
+            <small>Olá, {user.username}!</small>
+          ) : (
+            <small>Usuário não autenticado</small>
+          )}
         </div>
 
         <div className="menu-theme">
           <ThemeToggle />
         </div>
-      </div>
-
-      {/* Links */}
-      <nav className="menu-links">
-        {links.map((link, index) => (
-          <div
-            key={index}
-            className="menu-link"
-            onClick={() =>
-              link.action ? link.action() : handleNavigate(link.path)
-            }
-            role="button"
-          >
-            <span className="menu-link-text">{link.name}</span>
-          </div>
-        ))}
-      </nav>
-
-      {/* Footer */}
-      <div className="menu-footer">
-        <small className="menu-user">
-          {user ? `Olá, ${user.username}!` : "Usuário não autenticado"}
-        </small>
       </div>
     </aside>
   );

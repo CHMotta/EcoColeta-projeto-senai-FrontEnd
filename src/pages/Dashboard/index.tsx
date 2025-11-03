@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import MenuSidebar from "@/components/organisms/MenuSidebar";
+import DashboardCards from "@/components/organisms/DashboardCards";
+import { ThemeToggle } from "@/components/atoms/ThemeToggle";
 import "./styles.css";
 
 interface Solicitacao {
@@ -11,7 +13,7 @@ interface Solicitacao {
 
 interface User {
   username: string;
-  perfil: string;
+  perfil: "residencial" | "coletor";
 }
 
 const DashboardPage: React.FC = () => {
@@ -32,39 +34,49 @@ const DashboardPage: React.FC = () => {
     setSolicitacoes(mockSolicitacoes);
   }, []);
 
+  const totalSolicitacoes = solicitacoes.length;
+  const concluidasCount = solicitacoes.filter((s) => s.status === "Concluído").length;
+  const pendentesCount = solicitacoes.filter((s) => s.status === "Pendente").length;
+
   return (
     <div className="dashboard-container">
       {/* Menu lateral */}
       <MenuSidebar />
 
+      {/* Botão de alternância de tema */}
+      <div className="toggles-container">
+        <ThemeToggle />
+      </div>
+
       {/* Conteúdo principal */}
       <main className="dashboard-main">
-        <h2 className="dashboard-welcome">
-          {user ? `Seja bem-vindo ao Sistema de Coletas, ${user.username}!` : "Bem-vindo ao Sistema de Coletas!"}
-        </h2>
+        <header className="dashboard-header">
+          {/* Bem-vindo e subtitulo dinâmicos */}
+          <h2 className="dashboard-welcome">
+            {user
+              ? `Bem-vindo, ${user.username}!`
+              : "Bem-vindo ao Sistema de Coletas!"}
+          </h2>
+          <p className="dashboard-subtitle">
+            {user?.perfil === "coletor"
+              ? "Acompanhe suas coletas e o status das solicitações."
+              : "Gerencie suas solicitações de coleta de forma simples e rápida."}
+          </p>
+        </header>
 
-        {/* Cards de resumo */}
-        <section className="dashboard-cards">
-          <div className="dashboard-card">
-            <span>📦</span>
-            <h3>Total de Solicitações</h3>
-            <p>12</p>
-          </div>
-          <div className="dashboard-card">
-            <span>♻️</span>
-            <h3>Materiais Coletados</h3>
-            <p>45</p>
-          </div>
-          <div className="dashboard-card">
-            <span>⏳</span>
-            <h3>Coletas Pendentes</h3>
-            <p>3</p>
-          </div>
-        </section>
+        {/* Cards de resumo dinâmicos */}
+        {user && (
+          <DashboardCards
+            perfil={user.perfil}
+            solicitacoesCount={totalSolicitacoes}
+            concluidasCount={concluidasCount}
+            pendentesCount={pendentesCount}
+          />
+        )}
 
         {/* Tabela de últimas solicitações */}
         <section className="dashboard-lastest">
-          <h3>Últimas Solicitações</h3>
+          <h3 className="dashboard-section-title">Últimas Solicitações</h3>
           <div className="dashboard-table-wrapper">
             <table className="dashboard-table">
               <thead>
@@ -81,7 +93,15 @@ const DashboardPage: React.FC = () => {
                     <td>{s.id}</td>
                     <td>{s.tipo}</td>
                     <td>{s.data}</td>
-                    <td>{s.status}</td>
+                    <td>
+                      <span
+                        className={`status-badge status-${s.status
+                          .toLowerCase()
+                          .replace(" ", "-")}`}
+                      >
+                        {s.status}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
