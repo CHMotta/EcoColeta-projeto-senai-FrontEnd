@@ -1,86 +1,111 @@
 import React, { useEffect, useState } from "react";
 import MenuSidebar from "@/components/organisms/MenuSidebar";
-import { DashboardCard } from "@/components/organisms/DashboardCards";
+import DashboardCards from "@/components/organisms/DashboardCards";
+import { ThemeToggle } from "@/components/atoms/ThemeToggle";
+import { solicitacoesMock } from "@/data/solicitacoesMock";
 import "./styles.css";
-
-interface Solicitacao {
-  id: number;
-  tipo: string;
-  data: string;
-  status: string;
-}
 
 interface User {
   username: string;
-  perfil: string;
+  perfil: "residencial" | "coletor";
 }
 
 const DashboardPage: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
-
-  const [solicitacoes, setSolicitacoes] = useState<Solicitacao[]>([]);
+  const [solicitacoes, setSolicitacoes] = useState<Solicitacoes[]>([]);
 
   useEffect(() => {
-    const stored = localStorage.getItem("user");
-    if (stored) {
-      setUser(JSON.parse(stored));
-    }
+    // Carrega usuário logado do localStorage
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) setUser(JSON.parse(storedUser));
 
-    // Mock fetch solicitacoes
-    const mockSolicitacoes: Solicitacao[] = [
-      { id: 1, tipo: "Coleta de Eletrônicos", data: "2024-06-01", status: "Pendente" },
-      { id: 2, tipo: "Coleta de Móveis", data: "2024-06-05", status: "Concluído" },
-      { id: 3, tipo: "Coleta de Roupas", data: "2024-06-10", status: "Em andamento" },
-    ];
-    setSolicitacoes(mockSolicitacoes);
+    // Mock de solicitações
+    setSolicitacoes(solicitacoesMock);
   }, []);
+
+  // Contadores
+  const totalSolicitacoes = solicitacoes.length;
+  const aguardandoCount = solicitacoes.filter(s => s.status === "AGUARDANDO").length;
+  const coletadasCount = solicitacoes.filter(s => s.status === "COLETADO" || s.status === "FINALIZADA").length;
+  const canceladasCount = solicitacoes.filter(s => s.status === "CANCELADA").length;
 
   return (
     <div className="dashboard-container">
+      {/* Menu lateral fixo */}
       <MenuSidebar />
 
+      {/* Botão de tema */}
+      <div className="toggles-container">
+        <ThemeToggle />
+      </div>
+
+      {/* Conteúdo principal */}
       <main className="dashboard-main">
-        <h2 className="dashboard-welcome">
-          {user?.username
-            ? `Seja bem-vindo ao Sistema de Coletas, ${user.username}!`
-            : "Seja bem-vindo ao Sistema de Coletas!"}
-        </h2>
+        <header className="dashboard-header">
+          <h2 className="dashboard-welcome">
+            {user ? `Bem-vindo, ${user.username}!` : "Bem-vindo ao Sistema de Coletas!"}
+          </h2>
+          <p className="dashboard-subtitle">
+            {user?.perfil === "coletor"
+              ? "Acompanhe suas coletas e o status das solicitações."
+              : "Gerencie suas solicitações de coleta de forma simples e rápida."}
+          </p>
+        </header>
 
-        {/*cards de resumo */}
+        {/* Cards de resumo */}
+        {user && (
+          <DashboardCards
+            perfil={user.perfil}
+            solicitacoesCount={totalSolicitacoes}
+            concluidasCount={coletadasCount}
+            pendentesCount={aguardandoCount}
+          />
+        )}
 
-        <section className="dashboard-cards">
-          <DashboardCard title="Total de Solicitações" value={12} icon={"📦"} />
-          <DashboardCard title="Materiais Coletados" value={45} icon={"♻️"} />
-          <DashboardCard title="Coletas Pendentes" value={3} icon={"⏳"} />
-        </section>
-
-        {/* ultimas solicitações */}
-
+        {/* Lista de solicitações */}
         <section className="dashboard-lastest">
-          <h3>Últimas Solicitações</h3>
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Tipo</th>
-                <th>Data</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {solicitacoes.map((solicitacao) => (
-                <tr key={solicitacao.id}>
-                  <td>{solicitacao.id}</td>
-                  <td>{solicitacao.tipo}</td>
-                  <td>{solicitacao.data}</td>
-                  <td>{solicitacao.status}</td>
+          <h3 className="dashboard-section-title">Últimas Solicitações</h3>
+          <div className="dashboard-table-wrapper">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Usuário</th>
+                  <th>Data Agendada</th>
+                  <th>Status</th>
+                  <th>Materiais</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {solicitacoes.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.numero}</td>
+                    <td>{s.usuarioNome ?? "—"}</td>
+                    <td>{new Date(s.dataAgendada).toLocaleDateString("pt-BR")}</td>
+                    <td>
+                      <span
+                        className={`status-badge status-${s.status.toLowerCase()}`}
+                      >
+                        {s.status}
+                      </span>
+                    </td>
+                    <td>
+                      {s.materiais.map((m, i) => (
+                        <span key={i}>
+                          {m.tipo} ({m.quantidadeKg}kg)
+                          {i < s.materiais.length - 1 && ", "}
+                        </span>
+                      ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </main>
     </div>
   );
-}
+};
+
 export default DashboardPage;
