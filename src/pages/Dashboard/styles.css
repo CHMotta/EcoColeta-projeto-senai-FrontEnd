@@ -6,7 +6,7 @@
 }
 
 /* ===== MAIN AREA ===== */
-.dashboard-main {
+.dashboard-main { 
   flex: 1;
   padding: var(--spacing-8);
   overflow-y: auto;

@@ -1,16 +1,15 @@
+.menu-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
 .menu-sidebar {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  width: 260px;
+  flex: 1;
   background: var(--bg-card);
-  border-right: 1px solid var(--border-default);
-  box-shadow: var(--shadow-xl);
-  backdrop-filter: blur(12px);
-  padding: var(--spacing-6) var(--spacing-4);
-  position: relative;
-  transition: all 0.3s ease;
-  z-index: 20;
+  padding: var(--spacing-2);
 }
 
 /* ===== LOGO / TÍTULO ===== */
@@ -23,6 +22,13 @@
   background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.menu-user {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: var(--spacing-6);
 }
 
 /* ===== ITENS DO MENU ===== */
@@ -87,46 +93,35 @@
   background: rgba(239, 68, 68, 0.15);
 }
 
-/* ===== RESPONSIVIDADE ===== */
+/* ===== RESPONSIVO ===== */
 @media (max-width: 1024px) {
   .menu-sidebar {
-    flex-direction: row;
-    width: 100%;
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--border-default);
-    padding: var(--spacing-4);
-    justify-content: space-around;
-  }
-
-  .menu-logo {
-    display: none;
-  }
-
-  .menu-list {
-    flex-direction: row;
-    gap: var(--spacing-4);
-  }
-
-  .menu-item {
     flex-direction: column;
-    padding: var(--spacing-2);
-    font-size: var(--font-size-sm);
-  }
-
-  .menu-item svg {
-    width: 18px;
-    height: 18px;
+    background-color: var(--bg-card);
+    max-height: 70vh;
+    align-items: center;
   }
 
   .menu-footer {
-    display: none;
+    margin-top: auto;
+    width: 100%;
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--border-default);
+    justify-items: center;
   }
 }
 
 @media (max-width: 640px) {
-  .menu-item {
-    font-size: var(--font-size-xs);
-    gap: var(--spacing-1);
+  .menu-sidebar {
+    flex-direction: column;
+    background-color: var(--bg-card);
+    max-height: 60vh;
+  }
+
+  .menu-footer {
+    margin-top: auto;
+    width: 100%;
+    padding-top: var(--spacing-2);
+    border-top: 1px solid var(--border-default);
   }
 }

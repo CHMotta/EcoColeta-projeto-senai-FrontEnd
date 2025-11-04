@@ -2,14 +2,8 @@ import React, { useEffect, useState } from "react";
 import MenuSidebar from "@/components/organisms/MenuSidebar";
 import DashboardCards from "@/components/organisms/DashboardCards";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
+import { solicitacoesMock } from "@/data/solicitacoesMock";
 import "./styles.css";
-
-interface Solicitacao {
-  id: number;
-  tipo: string;
-  data: string;
-  status: string;
-}
 
 interface User {
   username: string;
@@ -18,32 +12,29 @@ interface User {
 
 const DashboardPage: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
-  const [solicitacoes, setSolicitacoes] = useState<Solicitacao[]>([]);
+  const [solicitacoes, setSolicitacoes] = useState<Solicitacoes[]>([]);
 
   useEffect(() => {
-    // Carrega usuário do localStorage
+    // Carrega usuário logado do localStorage
     const storedUser = localStorage.getItem("user");
     if (storedUser) setUser(JSON.parse(storedUser));
 
     // Mock de solicitações
-    const mockSolicitacoes: Solicitacao[] = [
-      { id: 1, tipo: "Coleta de Eletrônicos", data: "2024-06-01", status: "Pendente" },
-      { id: 2, tipo: "Coleta de Móveis", data: "2024-06-05", status: "Concluído" },
-      { id: 3, tipo: "Coleta de Roupas", data: "2024-06-10", status: "Em andamento" },
-    ];
-    setSolicitacoes(mockSolicitacoes);
+    setSolicitacoes(solicitacoesMock);
   }, []);
 
+  // Contadores
   const totalSolicitacoes = solicitacoes.length;
-  const concluidasCount = solicitacoes.filter((s) => s.status === "Concluído").length;
-  const pendentesCount = solicitacoes.filter((s) => s.status === "Pendente").length;
+  const aguardandoCount = solicitacoes.filter(s => s.status === "AGUARDANDO").length;
+  const coletadasCount = solicitacoes.filter(s => s.status === "COLETADO" || s.status === "FINALIZADA").length;
+  const canceladasCount = solicitacoes.filter(s => s.status === "CANCELADA").length;
 
   return (
     <div className="dashboard-container">
-      {/* Menu lateral */}
+      {/* Menu lateral fixo */}
       <MenuSidebar />
 
-      {/* Botão de alternância de tema */}
+      {/* Botão de tema */}
       <div className="toggles-container">
         <ThemeToggle />
       </div>
@@ -51,11 +42,8 @@ const DashboardPage: React.FC = () => {
       {/* Conteúdo principal */}
       <main className="dashboard-main">
         <header className="dashboard-header">
-          {/* Bem-vindo e subtitulo dinâmicos */}
           <h2 className="dashboard-welcome">
-            {user
-              ? `Bem-vindo, ${user.username}!`
-              : "Bem-vindo ao Sistema de Coletas!"}
+            {user ? `Bem-vindo, ${user.username}!` : "Bem-vindo ao Sistema de Coletas!"}
           </h2>
           <p className="dashboard-subtitle">
             {user?.perfil === "coletor"
@@ -64,17 +52,17 @@ const DashboardPage: React.FC = () => {
           </p>
         </header>
 
-        {/* Cards de resumo dinâmicos */}
+        {/* Cards de resumo */}
         {user && (
           <DashboardCards
             perfil={user.perfil}
             solicitacoesCount={totalSolicitacoes}
-            concluidasCount={concluidasCount}
-            pendentesCount={pendentesCount}
+            concluidasCount={coletadasCount}
+            pendentesCount={aguardandoCount}
           />
         )}
 
-        {/* Tabela de últimas solicitações */}
+        {/* Lista de solicitações */}
         <section className="dashboard-lastest">
           <h3 className="dashboard-section-title">Últimas Solicitações</h3>
           <div className="dashboard-table-wrapper">
@@ -82,25 +70,32 @@ const DashboardPage: React.FC = () => {
               <thead>
                 <tr>
                   <th>ID</th>
-                  <th>Tipo</th>
-                  <th>Data</th>
+                  <th>Usuário</th>
+                  <th>Data Agendada</th>
                   <th>Status</th>
+                  <th>Materiais</th>
                 </tr>
               </thead>
               <tbody>
                 {solicitacoes.map((s) => (
                   <tr key={s.id}>
-                    <td>{s.id}</td>
-                    <td>{s.tipo}</td>
-                    <td>{s.data}</td>
+                    <td>{s.numero}</td>
+                    <td>{s.usuarioNome ?? "—"}</td>
+                    <td>{new Date(s.dataAgendada).toLocaleDateString("pt-BR")}</td>
                     <td>
                       <span
-                        className={`status-badge status-${s.status
-                          .toLowerCase()
-                          .replace(" ", "-")}`}
+                        className={`status-badge status-${s.status.toLowerCase()}`}
                       >
                         {s.status}
                       </span>
+                    </td>
+                    <td>
+                      {s.materiais.map((m, i) => (
+                        <span key={i}>
+                          {m.tipo} ({m.quantidadeKg}kg)
+                          {i < s.materiais.length - 1 && ", "}
+                        </span>
+                      ))}
                     </td>
                   </tr>
                 ))}
