@@ -137,6 +137,7 @@ export const CollectorSolicitationsPage = () => {
     feedback: '',
     solicitationNumber: 0
   });
+  const [isNewSolicitationModalOpen, setIsNewSolicitationModalOpen] = useState(false);
 
   const isCollectorView = user?.perfil === UserProfile.COLETOR;
   const pageTitle = isCollectorView ? 'Solicitações de Coleta' : 'Minhas Solicitações';
@@ -256,13 +257,25 @@ export const CollectorSolicitationsPage = () => {
       <main className="solicitations-main">
         {/* Header */}
         <header className="page-header">
-          <h1 className="page-title">{pageTitle}</h1>
-          <p className="page-subtitle">
-            {isCollectorView
-              ? 'Gerencie as coletas disponíveis em sua região'
-              : 'Acompanhe suas solicitações de coleta'
-            }
-          </p>
+          <div className="header-content">
+            <div className="header-text">
+              <h1 className="page-title">{pageTitle}</h1>
+              <p className="page-subtitle">
+                {isCollectorView
+                  ? 'Gerencie as coletas disponíveis em sua região'
+                  : 'Acompanhe suas solicitações de coleta'
+                }
+              </p>
+            </div>
+            {!isCollectorView && (
+              <button
+                className="btn btn-primary new-solicitation-btn"
+                onClick={() => setIsNewSolicitationModalOpen(true)}
+              >
+                ➕ Nova Solicitação
+              </button>
+            )}
+          </div>
         </header>
 
         {/* Filtros (apenas para coletor) */}
