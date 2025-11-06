@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MaterialType } from '../../../types/solicitation.types';
+import { MaterialType, MaterialState } from '../../../types/solicitation.types';
 import './styles.css';
 
 interface NewSolicitationModalProps {
@@ -11,6 +11,7 @@ interface NewSolicitationModalProps {
 interface MaterialQuantity {
   tipo: MaterialType;
   quantidade: number;
+  estado: MaterialState;
 }
 
 const materialIcons: Record<MaterialType, string> = {
@@ -27,16 +28,28 @@ const materialLabels: Record<MaterialType, string> = {
   [MaterialType.METAL]: 'Metal'
 };
 
+const stateLabels: Record<MaterialState, string> = {
+  [MaterialState.RUIM]: 'Ruim',
+  [MaterialState.BOM]: 'Bom',
+  [MaterialState.OTIMO]: 'Ótimo'
+};
+
+const stateIcons: Record<MaterialState, string> = {
+  [MaterialState.RUIM]: '😟',
+  [MaterialState.BOM]: '😊',
+  [MaterialState.OTIMO]: '🤩'
+};
+
 export const NewSolicitationModal = ({
   isOpen,
   onClose,
   onSubmit
 }: NewSolicitationModalProps) => {
   const [materials, setMaterials] = useState<MaterialQuantity[]>([
-    { tipo: MaterialType.PLASTICO, quantidade: 0 },
-    { tipo: MaterialType.VIDRO, quantidade: 0 },
-    { tipo: MaterialType.PAPEL, quantidade: 0 },
-    { tipo: MaterialType.METAL, quantidade: 0 }
+    { tipo: MaterialType.PLASTICO, quantidade: 0, estado: MaterialState.BOM },
+    { tipo: MaterialType.VIDRO, quantidade: 0, estado: MaterialState.BOM },
+    { tipo: MaterialType.PAPEL, quantidade: 0, estado: MaterialState.BOM },
+    { tipo: MaterialType.METAL, quantidade: 0, estado: MaterialState.BOM }
   ]);
 
   if (!isOpen) return null;
@@ -46,6 +59,16 @@ export const NewSolicitationModal = ({
       prev.map(m =>
         m.tipo === tipo
           ? { ...m, quantidade: Math.max(0, m.quantidade + delta) }
+          : m
+      )
+    );
+  };
+
+  const handleStateChange = (tipo: MaterialType, estado: MaterialState) => {
+    setMaterials(prev =>
+      prev.map(m =>
+        m.tipo === tipo
+          ? { ...m, estado }
           : m
       )
     );
@@ -104,12 +127,31 @@ export const NewSolicitationModal = ({
                         +
                       </button>
                     </div>
+
+                    {/* Estado do Material (apenas se quantidade > 0) */}
+                    {material.quantidade > 0 && (
+                      <div className="state-selector">
+                        <p className="state-label">Estado do material:</p>
+                        <div className="state-options">
+                          {[MaterialState.RUIM, MaterialState.BOM, MaterialState.OTIMO].map((estado) => (
+                            <button
+                              key={estado}
+                              type="button"
+                              className={`state-btn ${material.estado === estado ? 'state-btn-active' : ''}`}
+                              onClick={() => handleStateChange(material.tipo, estado)}
+                            >
+                              <span className="state-icon">{stateIcons[estado]}</span>
+                              <span className="state-text">{stateLabels[estado]}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* TODO: ETAPA 4 - Adicionar seleção de estado */}
             {/* TODO: ETAPA 5 - Adicionar data de agendamento */}
             {/* TODO: ETAPA 6 - Adicionar observações */}
           </div>
