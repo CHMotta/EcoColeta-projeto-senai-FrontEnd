@@ -51,8 +51,14 @@ export const NewSolicitationModal = ({
     { tipo: MaterialType.PAPEL, quantidade: 0, estado: MaterialState.BOM },
     { tipo: MaterialType.METAL, quantidade: 0, estado: MaterialState.BOM }
   ]);
+  const [scheduledDate, setScheduledDate] = useState('');
+  const [observations, setObservations] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   if (!isOpen) return null;
+
+  // Data mínima: hoje
+  const today = new Date().toISOString().split('T')[0];
 
   const handleQuantityChange = (tipo: MaterialType, delta: number) => {
     setMaterials(prev =>
@@ -76,7 +82,33 @@ export const NewSolicitationModal = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Formulário enviado', { materials });
+    setErrorMessage('');
+
+    // Validação: Pelo menos um material deve ter quantidade > 0
+    const hasMaterials = materials.some(m => m.quantidade > 0);
+    if (!hasMaterials) {
+      setErrorMessage('Selecione pelo menos um material para coleta');
+      return;
+    }
+
+    // Validação: Data obrigatória
+    if (!scheduledDate) {
+      setErrorMessage('Selecione a data de agendamento');
+      return;
+    }
+
+    // Filtrar apenas materiais com quantidade > 0
+    const selectedMaterials = materials.filter(m => m.quantidade > 0);
+
+    // Preparar dados para envio
+    const formData = {
+      materials: selectedMaterials,
+      scheduledDate,
+      observations: observations.trim()
+    };
+
+    console.log('Formulário enviado', formData);
+    onSubmit(formData);
   };
 
   return (
@@ -152,15 +184,63 @@ export const NewSolicitationModal = ({
               </div>
             </div>
 
-            {/* TODO: ETAPA 5 - Adicionar data de agendamento */}
-            {/* TODO: ETAPA 6 - Adicionar observações */}
+            {/* Data de Agendamento */}
+            <div className="form-section">
+              <h3 className="section-title">Data de Agendamento</h3>
+              <p className="section-subtitle">Escolha a data desejada para a coleta</p>
+
+              <div className="date-input-wrapper">
+                <label htmlFor="scheduled-date" className="date-label">
+                  📅 Data da Coleta
+                </label>
+                <input
+                  type="date"
+                  id="scheduled-date"
+                  className="date-input"
+                  value={scheduledDate}
+                  onChange={(e) => setScheduledDate(e.target.value)}
+                  min={today}
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Observações */}
+            <div className="form-section">
+              <h3 className="section-title">Observações</h3>
+              <p className="section-subtitle">Informações adicionais sobre a coleta (opcional)</p>
+
+              <div className="textarea-wrapper">
+                <label htmlFor="observations" className="textarea-label">
+                  💬 Observações
+                </label>
+                <textarea
+                  id="observations"
+                  className="textarea-input"
+                  value={observations}
+                  onChange={(e) => setObservations(e.target.value)}
+                  placeholder="Ex: Material já separado e limpo, portão azul, etc."
+                  rows={4}
+                  maxLength={500}
+                />
+                <span className="char-counter">
+                  {observations.length}/500 caracteres
+                </span>
+              </div>
+            </div>
+
+            {/* Mensagem de Erro */}
+            {errorMessage && (
+              <div className="error-message">
+                ⚠️ {errorMessage}
+              </div>
+            )}
           </div>
 
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Cancelar
             </button>
-            {/* TODO: ETAPA 7 - Adicionar validação */}
             <button type="submit" className="btn btn-primary">
               Cadastrar
             </button>
