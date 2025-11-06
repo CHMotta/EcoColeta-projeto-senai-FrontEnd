@@ -4,7 +4,7 @@ import './styles.css';
 
 interface SolicitationCardProps {
   solicitation: SolicitacaoColeta;
-  onAction?: (action: 'collect' | 'validate' | 'cancel') => void;
+  onAction?: (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => void;
   isCollectorView?: boolean;
 }
 
@@ -40,7 +40,32 @@ export const SolicitationCard = ({
     return date.toLocaleDateString('pt-BR');
   };
 
-  const handleAction = (action: 'collect' | 'validate' | 'cancel') => {
+  const getTimeIndicator = (dateString: string) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const targetDate = new Date(dateString);
+    targetDate.setHours(0, 0, 0, 0);
+
+    const diffTime = targetDate.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays > 0) {
+      return `Daqui ${diffDays} ${diffDays === 1 ? 'dia' : 'dias'}`;
+    } else if (diffDays < 0) {
+      return `Há ${Math.abs(diffDays)} ${Math.abs(diffDays) === 1 ? 'dia' : 'dias'}`;
+    } else {
+      return 'Hoje';
+    }
+  };
+
+  const getDateLabel = () => {
+    const isCollected = solicitation.status === SolicitationStatus.COLETADA ||
+                        solicitation.status === SolicitationStatus.FINALIZADA;
+    return isCollected ? 'Coletado em' : 'Agendado para';
+  };
+
+  const handleAction = (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => {
     if (onAction) {
       onAction(action);
     }
@@ -56,9 +81,14 @@ export const SolicitationCard = ({
       {/* Card Header */}
       <div className="card-header">
         <h3 className="solicitation-number">#{solicitation.id}</h3>
-        <span className="solicitation-date">
-          📅 {formatDate(solicitation.dataAgendada)}
-        </span>
+        <div className="date-info">
+          <span className="solicitation-date">
+            📅 {getDateLabel()} {formatDate(solicitation.dataAgendada)}
+          </span>
+          <span className="time-indicator">
+            ⏱️ {getTimeIndicator(solicitation.dataAgendada)}
+          </span>
+        </div>
       </div>
 
       {/* Materials List */}
@@ -98,39 +128,58 @@ export const SolicitationCard = ({
 
       {/* Action Buttons */}
       <div className="card-actions">
-        {/* Botões para COLETOR */}
-        {solicitation.status === SolicitationStatus.AGUARDANDO && isCollectorView && (
-          <button
-            className="btn btn-primary"
-            onClick={() => handleAction('collect')}
-          >
-            Coletar
-          </button>
-        )}
+        {isCollectorView ? (
+          <>
+            {/* Botões para COLETOR */}
+            {solicitation.status === SolicitationStatus.AGUARDANDO && (
+              <button
+                className="btn btn-primary"
+                onClick={() => handleAction('collect')}
+              >
+                Aceitar Coleta
+              </button>
+            )}
 
-        {solicitation.status === SolicitationStatus.COLETADA && isCollectorView && (
-          <button
-            className="btn btn-success"
-            onClick={() => handleAction('validate')}
-          >
-            Validar
-          </button>
-        )}
+            {solicitation.status === SolicitationStatus.COLETADA && (
+              <button
+                className="btn btn-success"
+                onClick={() => handleAction('validate')}
+              >
+                Validar
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Botões para RESIDENCIAL */}
+            {solicitation.status === SolicitationStatus.AGUARDANDO && (
+              <>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => handleAction('edit')}
+                >
+                  ✏️ Editar
+                </button>
+                <button
+                  className="btn btn-danger"
+                  onClick={() => handleAction('cancel')}
+                >
+                  ❌ Cancelar
+                </button>
+              </>
+            )}
 
-        {/* Botões para RESIDENCIAL */}
-        {!isCollectorView && solicitation.status === SolicitationStatus.AGUARDANDO && (
-          <button
-            className="btn btn-danger"
-            onClick={() => handleAction('cancel')}
-          >
-            Cancelar
-          </button>
-        )}
-
-        {!isCollectorView && solicitation.status === SolicitationStatus.FINALIZADA && solicitation.feedback && (
-          <div className="feedback-box">
-            <strong>Feedback:</strong> {solicitation.feedback}
-          </div>
+            {(solicitation.status === SolicitationStatus.COLETADA ||
+              solicitation.status === SolicitationStatus.FINALIZADA) &&
+              solicitation.feedback && (
+                <button
+                  className="btn btn-primary"
+                  onClick={() => handleAction('viewFeedback')}
+                >
+                  💬 Ver Feedback
+                </button>
+              )}
+          </>
         )}
       </div>
     </div>

@@ -49,6 +49,7 @@
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: var(--spacing-5);
   animation: fadeIn 0.3s ease;
+  align-items: stretch;
 }
 
 /* Loading State */

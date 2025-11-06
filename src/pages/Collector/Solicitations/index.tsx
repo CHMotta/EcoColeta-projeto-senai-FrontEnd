@@ -3,6 +3,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { MenuSidebar } from '@organisms/MenuSidebar';
 import { SolicitationCard } from '@organisms/SolicitationCard';
 import { SolicitationFilters } from '@molecules/SolicitationFilters';
+import { FeedbackModal } from '@molecules/FeedbackModal';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
 import { SolicitationStatus, MaterialType, MaterialState } from '../../../types/solicitation.types';
@@ -127,6 +128,15 @@ export const CollectorSolicitationsPage = () => {
     date: '',
     status: ''
   });
+  const [feedbackModal, setFeedbackModal] = useState<{
+    isOpen: boolean;
+    feedback: string;
+    solicitationNumber: number;
+  }>({
+    isOpen: false,
+    feedback: '',
+    solicitationNumber: 0
+  });
 
   const isCollectorView = user?.perfil === UserProfile.COLETOR;
   const pageTitle = isCollectorView ? 'Solicitações de Coleta' : 'Minhas Solicitações';
@@ -134,6 +144,14 @@ export const CollectorSolicitationsPage = () => {
   useEffect(() => {
     loadSolicitations();
   }, []);
+
+  const sortSolicitationsByDate = (solicitations: SolicitacaoColeta[]) => {
+    return [...solicitations].sort((a, b) => {
+      const dateA = new Date(a.dataSolicitacao).getTime();
+      const dateB = new Date(b.dataSolicitacao).getTime();
+      return dateB - dateA; // Ordem decrescente (mais recente primeiro)
+    });
+  };
 
   const loadSolicitations = async () => {
     setLoading(true);
@@ -144,8 +162,9 @@ export const CollectorSolicitationsPage = () => {
 
       // Mock temporário
       setTimeout(() => {
-        setSolicitations(mockSolicitations);
-        setFilteredSolicitations(mockSolicitations);
+        const sortedSolicitations = sortSolicitationsByDate(mockSolicitations);
+        setSolicitations(sortedSolicitations);
+        setFilteredSolicitations(sortedSolicitations);
         setLoading(false);
       }, 800);
     } catch (error) {
@@ -181,9 +200,26 @@ export const CollectorSolicitationsPage = () => {
     setFilteredSolicitations(solicitations);
   };
 
-  const handleCardAction = async (solicitationId: number, action: 'collect' | 'validate' | 'cancel') => {
+  const handleCardAction = async (solicitationId: number, action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => {
     // TODO: Integrar com backend
     console.log(`Ação ${action} para solicitação ${solicitationId}`);
+
+    if (action === 'viewFeedback') {
+      const solicitation = solicitations.find(s => s.id === solicitationId);
+      if (solicitation && solicitation.feedback) {
+        setFeedbackModal({
+          isOpen: true,
+          feedback: solicitation.feedback,
+          solicitationNumber: solicitationId
+        });
+      }
+      return;
+    }
+
+    if (action === 'edit') {
+      alert(`Editar solicitação #${solicitationId} (Mock - Integrar com backend)`);
+      return;
+    }
 
     if (action === 'collect') {
       alert(`Coleta #${solicitationId} aceita! (Mock - Integrar com backend)`);
@@ -207,6 +243,14 @@ export const CollectorSolicitationsPage = () => {
         <ThemeToggle />
         <ColorSchemeToggle />
       </div>
+
+      {/* Modal de Feedback */}
+      <FeedbackModal
+        isOpen={feedbackModal.isOpen}
+        onClose={() => setFeedbackModal({ ...feedbackModal, isOpen: false })}
+        feedback={feedbackModal.feedback}
+        solicitationNumber={feedbackModal.solicitationNumber}
+      />
 
       {/* Conteúdo principal */}
       <main className="solicitations-main">

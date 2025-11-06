@@ -35,7 +35,7 @@ const MenuSidebar: React.FC = () => {
         ]
       : [
           { name: "Dashboard", path: "/dashboard", icon: <Home /> },
-          { name: "Minhas Solicitações", path: "/minhas-solicitacoes", icon: <Truck /> },
+          { name: "Minhas Solicitações", path: "/solicitacoes", icon: <Truck /> },
           { name: "Perfil", path: "/perfil", icon: <User /> },
         ];
 
