@@ -1,4 +1,5 @@
-import { SolicitacaoColeta, SolicitationStatus, MaterialType } from '@types/solicitation.types';
+import { MaterialType, SolicitationStatus } from '../../../types/solicitation.types';
+import type { SolicitacaoColeta } from '../../../types/solicitation.types';
 import './styles.css';
 
 interface SolicitationCardProps {

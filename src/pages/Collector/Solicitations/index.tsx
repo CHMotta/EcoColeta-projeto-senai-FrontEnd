@@ -1,3 +1,261 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '../../../contexts/AuthContext';
+import { SolicitationCard } from '@organisms/SolicitationCard';
+import { SolicitationFilters } from '@molecules/SolicitationFilters';
+import { ThemeToggle } from '@atoms/ThemeToggle';
+import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
+import { WaveBackground } from '@atoms/WaveBackground';
+import { SolicitationStatus, MaterialType, MaterialState } from '../../../types/solicitation.types';
+import type { SolicitacaoColeta } from '../../../types/solicitation.types';
+import { UserProfile } from '../../../types/user.types';
+import './styles.css';
+
+// Mock data - TODO: Remover quando backend estiver integrado
+const mockSolicitations: SolicitacaoColeta[] = [
+  {
+    id: 154545,
+    status: SolicitationStatus.AGUARDANDO,
+    dataSolicitacao: '2025-10-01T10:00:00',
+    dataAgendada: '2025-11-10',
+    observacoes: 'Material separado e limpo',
+    itens: [
+      {
+        id: 1,
+        tipo: MaterialType.PLASTICO,
+        quantidadeEstimada: 12,
+        estado: MaterialState.BOM
+      },
+      {
+        id: 2,
+        tipo: MaterialType.METAL,
+        quantidadeEstimada: 5,
+        estado: MaterialState.OTIMO
+      }
+    ],
+    usuario: {
+      id: 1,
+      nomeUsuario: 'João Silva',
+      endereco: {
+        logradouro: 'Rua das Flores',
+        numero: '123',
+        bairro: 'Centro',
+        cidade: 'Joinville',
+        estado: 'SC'
+      }
+    }
+  },
+  {
+    id: 154546,
+    status: SolicitationStatus.COLETADA,
+    dataSolicitacao: '2025-09-28T14:00:00',
+    dataAgendada: '2025-11-08',
+    feedback: 'Material bem separado',
+    itens: [
+      {
+        id: 3,
+        tipo: MaterialType.VIDRO,
+        quantidadeEstimada: 8,
+        quantidadeValidada: 7.5,
+        estado: MaterialState.BOM
+      },
+      {
+        id: 4,
+        tipo: MaterialType.PAPEL,
+        quantidadeEstimada: 3,
+        quantidadeValidada: 3.2,
+        estado: MaterialState.OTIMO
+      }
+    ],
+    usuario: {
+      id: 2,
+      nomeUsuario: 'Maria Santos',
+      endereco: {
+        logradouro: 'Av. Principal',
+        numero: '456',
+        bairro: 'América',
+        cidade: 'Joinville',
+        estado: 'SC'
+      }
+    }
+  },
+  {
+    id: 154547,
+    status: SolicitationStatus.AGUARDANDO,
+    dataSolicitacao: '2025-10-02T09:00:00',
+    dataAgendada: '2025-11-12',
+    observacoes: 'Preferência para coleta pela manhã',
+    itens: [
+      {
+        id: 5,
+        tipo: MaterialType.PLASTICO,
+        quantidadeEstimada: 6,
+        estado: MaterialState.BOM
+      },
+      {
+        id: 6,
+        tipo: MaterialType.VIDRO,
+        quantidadeEstimada: 4,
+        estado: MaterialState.OTIMO
+      },
+      {
+        id: 7,
+        tipo: MaterialType.PAPEL,
+        quantidadeEstimada: 2,
+        estado: MaterialState.BOM
+      }
+    ],
+    usuario: {
+      id: 3,
+      nomeUsuario: 'Carlos Oliveira',
+      endereco: {
+        logradouro: 'Rua XV de Novembro',
+        numero: '789',
+        bairro: 'Bucarein',
+        cidade: 'Joinville',
+        estado: 'SC'
+      }
+    }
+  }
+];
+
 export const CollectorSolicitationsPage = () => {
-  return <div>Collector Solicitations Page</div>
-}
+  const { user } = useAuth();
+  const [solicitations, setSolicitations] = useState<SolicitacaoColeta[]>([]);
+  const [filteredSolicitations, setFilteredSolicitations] = useState<SolicitacaoColeta[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    date: '',
+    status: ''
+  });
+
+  const isCollectorView = user?.perfil === UserProfile.COLETOR;
+  const pageTitle = isCollectorView ? 'Solicitações de Coleta' : 'Minhas Solicitações';
+
+  useEffect(() => {
+    loadSolicitations();
+  }, []);
+
+  const loadSolicitations = async () => {
+    setLoading(true);
+    try {
+      // TODO: Integrar com backend
+      // const response = await api.get('/api/solicitacoes');
+      // setSolicitations(response.data);
+
+      // Mock temporário
+      setTimeout(() => {
+        setSolicitations(mockSolicitations);
+        setFilteredSolicitations(mockSolicitations);
+        setLoading(false);
+      }, 800);
+    } catch (error) {
+      console.error('Erro ao carregar solicitações:', error);
+      setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (newFilters: typeof filters) => {
+    setFilters(newFilters);
+  };
+
+  const handleSearch = () => {
+    let filtered = [...solicitations];
+
+    if (filters.date) {
+      filtered = filtered.filter(s =>
+        s.dataAgendada === filters.date
+      );
+    }
+
+    if (filters.status) {
+      filtered = filtered.filter(s =>
+        s.status === filters.status
+      );
+    }
+
+    setFilteredSolicitations(filtered);
+  };
+
+  const handleClear = () => {
+    setFilters({ date: '', status: '' });
+    setFilteredSolicitations(solicitations);
+  };
+
+  const handleCardAction = async (solicitationId: number, action: 'collect' | 'validate' | 'cancel') => {
+    // TODO: Integrar com backend
+    console.log(`Ação ${action} para solicitação ${solicitationId}`);
+
+    if (action === 'collect') {
+      alert(`Coleta #${solicitationId} aceita! (Mock - Integrar com backend)`);
+    } else if (action === 'validate') {
+      alert(`Validação da coleta #${solicitationId} iniciada! (Mock - Integrar com backend)`);
+    } else if (action === 'cancel') {
+      alert(`Solicitação #${solicitationId} cancelada! (Mock - Integrar com backend)`);
+    }
+
+    // Recarregar lista
+    await loadSolicitations();
+  };
+
+  return (
+    <div className="solicitations-page">
+      <WaveBackground />
+
+      {/* Toggles no canto superior direito */}
+      <div className="toggles-container">
+        <ThemeToggle />
+        <ColorSchemeToggle />
+      </div>
+
+      {/* Conteúdo principal */}
+      <div className="page-container">
+        <div className="page-content">
+          {/* Header */}
+          <div className="page-header">
+            <h1 className="page-title">{pageTitle}</h1>
+            <p className="page-subtitle">
+              {isCollectorView
+                ? 'Gerencie as coletas disponíveis em sua região'
+                : 'Acompanhe suas solicitações de coleta'
+              }
+            </p>
+          </div>
+
+          {/* Filtros (apenas para coletor) */}
+          {isCollectorView && (
+            <SolicitationFilters
+              filters={filters}
+              onFilterChange={handleFilterChange}
+              onSearch={handleSearch}
+              onClear={handleClear}
+            />
+          )}
+
+          {/* Lista de solicitações */}
+          {loading ? (
+            <div className="loading-container">
+              <div className="spinner"></div>
+              <p>Carregando solicitações...</p>
+            </div>
+          ) : filteredSolicitations.length > 0 ? (
+            <div className="solicitations-grid">
+              {filteredSolicitations.map((solicitation) => (
+                <SolicitationCard
+                  key={solicitation.id}
+                  solicitation={solicitation}
+                  isCollectorView={isCollectorView}
+                  onAction={(action) => handleCardAction(solicitation.id, action)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <h3>📭 Nenhuma solicitação encontrada</h3>
+              <p>Tente ajustar os filtros ou aguarde novas solicitações.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

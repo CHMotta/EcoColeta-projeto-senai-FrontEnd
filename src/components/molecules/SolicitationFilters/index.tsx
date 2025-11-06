@@ -1,6 +1,6 @@
 import { Input } from '@atoms/Input';
 import { Select } from '@atoms/Select';
-import { SolicitationStatus } from '@types/solicitation.types';
+import { SolicitationStatus } from '../../../types/solicitation.types';
 import type { ChangeEvent } from 'react';
 import './styles.css';
 
@@ -16,20 +16,20 @@ interface SolicitationFiltersProps {
   onClear: () => void;
 }
 
-const statusOptions = [
-  { value: '', label: 'Todos os status' },
-  { value: SolicitationStatus.AGUARDANDO, label: 'Aguardando' },
-  { value: SolicitationStatus.COLETADA, label: 'Coletada' },
-  { value: SolicitationStatus.FINALIZADA, label: 'Finalizada' },
-  { value: SolicitationStatus.CANCELADA, label: 'Cancelada' }
-];
-
 export const SolicitationFilters = ({
   filters,
   onFilterChange,
   onSearch,
   onClear
 }: SolicitationFiltersProps) => {
+
+  const statusOptions = [
+    { value: '', label: 'Todos os status' },
+    { value: SolicitationStatus.AGUARDANDO, label: 'Aguardando' },
+    { value: SolicitationStatus.COLETADA, label: 'Coletada' },
+    { value: SolicitationStatus.FINALIZADA, label: 'Finalizada' },
+    { value: SolicitationStatus.CANCELADA, label: 'Cancelada' }
+  ];
 
   const handleDateChange = (e: ChangeEvent<HTMLInputElement>) => {
     onFilterChange({ ...filters, date: e.target.value });

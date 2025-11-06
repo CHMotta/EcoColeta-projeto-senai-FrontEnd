@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { User, UserProfile } from '@types/user.types';
+import { UserProfile } from '../types/user.types';
+import type { User } from '../types/user.types';
 
 interface AuthContextData {
   user: User | null;
@@ -31,6 +32,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (username: string, password: string) => {
     // TODO: Integrar com backend real quando disponível
     console.log('Login mock:', { username, password });
+
+    // Simula delay de requisição
+    await new Promise(resolve => setTimeout(resolve, 800));
 
     // Mock temporário - determina perfil baseado no username
     const mockUser: User = {
