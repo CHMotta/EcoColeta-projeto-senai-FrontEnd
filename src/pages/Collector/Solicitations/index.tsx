@@ -4,6 +4,7 @@ import { MenuSidebar } from '@organisms/MenuSidebar';
 import { SolicitationCard } from '@organisms/SolicitationCard';
 import { SolicitationFilters } from '@molecules/SolicitationFilters';
 import { FeedbackModal } from '@molecules/FeedbackModal';
+import { NewSolicitationModal } from '@molecules/NewSolicitationModal';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
 import { SolicitationStatus, MaterialType, MaterialState } from '../../../types/solicitation.types';
@@ -201,6 +202,14 @@ export const CollectorSolicitationsPage = () => {
     setFilteredSolicitations(solicitations);
   };
 
+  const handleNewSolicitation = async (data: any) => {
+    // TODO: Integrar com backend
+    console.log('Nova solicitação criada:', data);
+    setIsNewSolicitationModalOpen(false);
+    // Recarregar lista
+    await loadSolicitations();
+  };
+
   const handleCardAction = async (solicitationId: number, action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => {
     // TODO: Integrar com backend
     console.log(`Ação ${action} para solicitação ${solicitationId}`);
@@ -251,6 +260,13 @@ export const CollectorSolicitationsPage = () => {
         onClose={() => setFeedbackModal({ ...feedbackModal, isOpen: false })}
         feedback={feedbackModal.feedback}
         solicitationNumber={feedbackModal.solicitationNumber}
+      />
+
+      {/* Modal de Nova Solicitação */}
+      <NewSolicitationModal
+        isOpen={isNewSolicitationModalOpen}
+        onClose={() => setIsNewSolicitationModalOpen(false)}
+        onSubmit={handleNewSolicitation}
       />
 
       {/* Conteúdo principal */}
