@@ -1,10 +1,15 @@
 .solicitations-page {
-  min-height: 100vh;
-  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-4);
+  min-height: 100vh;
+  background: var(--bg-primary);
+}
+
+.solicitations-main {
+  flex: 1;
+  margin-left: 280px;
+  padding: var(--spacing-6);
+  overflow-y: auto;
+  animation: fadeIn 0.5s ease;
 }
 
 .toggles-container {
@@ -14,17 +19,6 @@
   display: flex;
   gap: var(--spacing-3);
   z-index: 100;
-}
-
-.page-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.page-content {
-  width: 100%;
-  animation: fadeIn 0.5s ease;
 }
 
 .page-header {

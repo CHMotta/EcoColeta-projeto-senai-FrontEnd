@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import MenuSidebar from "@/components/organisms/MenuSidebar";
 import DashboardCards from "@/components/organisms/DashboardCards";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
+import { ColorSchemeToggle } from "@/components/atoms/ColorSchemeToggle";
 import { solicitacoesMock } from "@/data/solicitacoesMock";
 import "./styles.css";
 
@@ -34,9 +35,10 @@ const DashboardPage: React.FC = () => {
       {/* Menu lateral fixo */}
       <MenuSidebar />
 
-      {/* Botão de tema */}
+      {/* Botões de tema e esquema de cores */}
       <div className="toggles-container">
         <ThemeToggle />
+        <ColorSchemeToggle />
       </div>
 
       {/* Conteúdo principal */}

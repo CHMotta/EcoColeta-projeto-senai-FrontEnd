@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
+import { MenuSidebar } from '@organisms/MenuSidebar';
 import { SolicitationCard } from '@organisms/SolicitationCard';
 import { SolicitationFilters } from '@molecules/SolicitationFilters';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
-import { WaveBackground } from '@atoms/WaveBackground';
 import { SolicitationStatus, MaterialType, MaterialState } from '../../../types/solicitation.types';
 import type { SolicitacaoColeta } from '../../../types/solicitation.types';
 import { UserProfile } from '../../../types/user.types';
@@ -199,63 +199,62 @@ export const CollectorSolicitationsPage = () => {
 
   return (
     <div className="solicitations-page">
-      <WaveBackground />
+      {/* Menu lateral */}
+      <MenuSidebar />
 
-      {/* Toggles no canto superior direito */}
+      {/* Botões de tema e esquema de cores */}
       <div className="toggles-container">
         <ThemeToggle />
         <ColorSchemeToggle />
       </div>
 
       {/* Conteúdo principal */}
-      <div className="page-container">
-        <div className="page-content">
-          {/* Header */}
-          <div className="page-header">
-            <h1 className="page-title">{pageTitle}</h1>
-            <p className="page-subtitle">
-              {isCollectorView
-                ? 'Gerencie as coletas disponíveis em sua região'
-                : 'Acompanhe suas solicitações de coleta'
-              }
-            </p>
+      <main className="solicitations-main">
+        {/* Header */}
+        <header className="page-header">
+          <h1 className="page-title">{pageTitle}</h1>
+          <p className="page-subtitle">
+            {isCollectorView
+              ? 'Gerencie as coletas disponíveis em sua região'
+              : 'Acompanhe suas solicitações de coleta'
+            }
+          </p>
+        </header>
+
+        {/* Filtros (apenas para coletor) */}
+        {isCollectorView && (
+          <SolicitationFilters
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onSearch={handleSearch}
+            onClear={handleClear}
+          />
+        )}
+
+        {/* Lista de solicitações */}
+        {loading ? (
+          <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Carregando solicitações...</p>
           </div>
-
-          {/* Filtros (apenas para coletor) */}
-          {isCollectorView && (
-            <SolicitationFilters
-              filters={filters}
-              onFilterChange={handleFilterChange}
-              onSearch={handleSearch}
-              onClear={handleClear}
-            />
-          )}
-
-          {/* Lista de solicitações */}
-          {loading ? (
-            <div className="loading-container">
-              <div className="spinner"></div>
-              <p>Carregando solicitações...</p>
-            </div>
-          ) : filteredSolicitations.length > 0 ? (
-            <div className="solicitations-grid">
-              {filteredSolicitations.map((solicitation) => (
-                <SolicitationCard
-                  key={solicitation.id}
-                  solicitation={solicitation}
-                  isCollectorView={isCollectorView}
-                  onAction={(action) => handleCardAction(solicitation.id, action)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <h3>📭 Nenhuma solicitação encontrada</h3>
-              <p>Tente ajustar os filtros ou aguarde novas solicitações.</p>
-            </div>
-          )}
-        </div>
-      </div>
+        ) : filteredSolicitations.length > 0 ? (
+          <div className="solicitations-grid">
+            {filteredSolicitations.map((solicitation) => (
+              <SolicitationCard
+                key={solicitation.id}
+                solicitation={solicitation}
+                isCollectorView={isCollectorView}
+                onAction={(action) => handleCardAction(solicitation.id, action)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <h3>📭 Nenhuma solicitação encontrada</h3>
+            <p>Tente ajustar os filtros ou aguarde novas solicitações.</p>
+          </div>
+        )}
+      </main>
     </div>
   );
 };

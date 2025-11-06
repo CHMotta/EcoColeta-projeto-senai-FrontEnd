@@ -15,7 +15,7 @@ const MenuSidebar: React.FC = () => {
 
   const raw = localStorage.getItem("user");
   const user = raw ? JSON.parse(raw) : null;
-  const perfil = user?.perfil ?? user?.profile ?? "residencial";
+  const perfil = user?.perfil?.toLowerCase() ?? "residencial";
 
   const handleNavigate = (path: string) => {
     navigate(path);
@@ -50,7 +50,7 @@ const MenuSidebar: React.FC = () => {
     {/* ===== USUÁRIO ===== */}
     <div className="menu-user">
       {user ? (
-        <small>Olá, {user.username}!</small>
+        <small>Olá, {user.nomeUsuario}!</small>
       ) : (
         <small>Usuário não autenticado</small>
       )}

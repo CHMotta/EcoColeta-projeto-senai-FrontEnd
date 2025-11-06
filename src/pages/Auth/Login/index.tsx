@@ -49,7 +49,7 @@ export const LoginPage = () => {
       try {
         await login(formData.username, formData.password);
         setLoading(false);
-        navigate('/solicitacoes');
+        navigate('/dashboard');
       } catch (error) {
         setGeneralError('Erro ao fazer login. Tente novamente.');
         setLoading(false);
