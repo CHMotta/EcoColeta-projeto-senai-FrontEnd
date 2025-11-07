@@ -2,6 +2,8 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { UserProfile } from '../types/user.types';
 import type { User } from '../types/user.types';
+import { authService } from '../services/authService';
+import { getErrorMessage } from '../services/api';
 
 interface AuthContextData {
   user: User | null;
@@ -16,45 +18,44 @@ const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
 
-  // Carregar usuário do localStorage ao iniciar
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (error) {
-        console.error('Erro ao carregar usuário:', error);
-        localStorage.removeItem('user');
+    if (authService.isAuthenticated()) {
+      const userData = authService.getCurrentUser();
+      if (userData) {
+        const mappedUser: User = {
+          id: userData.id,
+          nomeUsuario: userData.nomeUsuario,
+          perfil: userData.perfil === 'COLETOR' ? UserProfile.COLETOR : UserProfile.RESIDENCIAL
+        };
+        setUser(mappedUser);
       }
     }
   }, []);
 
   const login = async (username: string, password: string) => {
-    // TODO: Integrar com backend real quando disponível
-    console.log('Login mock:', { username, password });
+    try {
+      await authService.login(username, password);
 
-    // Simula delay de requisição
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    // Mock temporário - determina perfil baseado no username
-    const mockUser: User = {
-      id: 1,
-      nomeUsuario: username,
-      perfil: username.toLowerCase().includes('coletor')
-        ? UserProfile.COLETOR
-        : UserProfile.RESIDENCIAL
-    };
-
-    setUser(mockUser);
-    localStorage.setItem('user', JSON.stringify(mockUser));
+      const userData = authService.getCurrentUser();
+      if (userData) {
+        const mappedUser: User = {
+          id: userData.id,
+          nomeUsuario: userData.nomeUsuario,
+          perfil: userData.perfil === 'COLETOR' ? UserProfile.COLETOR : UserProfile.RESIDENCIAL
+        };
+        setUser(mappedUser);
+      }
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      throw new Error(errorMessage);
+    }
   };
 
   const logout = () => {
+    authService.logout();
     setUser(null);
-    localStorage.removeItem('user');
   };
 
-  // Função para alternar perfil (apenas para desenvolvimento/teste)
   const switchProfile = (profile: UserProfile) => {
     if (user) {
       const updatedUser = { ...user, perfil: profile };
