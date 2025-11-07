@@ -2,15 +2,16 @@
  * Configuração base do Axios para comunicação com o backend
  */
 
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios from 'axios';
 import { tokenManager } from '../utils/tokenManager';
 import type { ApiError } from '../types/api.types';
 
 // Base URL do backend
-const BASE_URL = 'http://localhost:8080/api';
+// Usa caminho relativo para funcionar com o proxy do Vite
+const BASE_URL = '/api';
 
 // Criar instância do Axios
-const api: AxiosInstance = axios.create({
+const api = axios.create({
   baseURL: BASE_URL,
   timeout: 10000, // 10 segundos
   headers: {
@@ -23,7 +24,7 @@ const api: AxiosInstance = axios.create({
  * Adiciona o token JWT no header Authorization de todas as requisições
  */
 api.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  (config) => {
     const token = tokenManager.getToken();
 
     // Se existe token, adiciona no header
@@ -47,7 +48,7 @@ api.interceptors.response.use(
     // Resposta bem-sucedida, retorna os dados
     return response;
   },
-  (error: AxiosError<ApiError>) => {
+  (error) => {
     // Trata erros de resposta
 
     // Erro 401 - Não autorizado (token inválido ou expirado)
@@ -93,7 +94,7 @@ api.interceptors.response.use(
  */
 export const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<ApiError>;
+    const axiosError = error;
 
     // Mensagem customizada do backend
     if (axiosError.response?.data?.message) {
