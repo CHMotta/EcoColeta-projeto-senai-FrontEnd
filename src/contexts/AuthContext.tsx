@@ -37,6 +37,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await authService.login(username, password);
 
       const userData = authService.getCurrentUser();
+
       if (userData) {
         const mappedUser: User = {
           id: userData.id,

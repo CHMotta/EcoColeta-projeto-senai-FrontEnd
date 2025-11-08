@@ -181,13 +181,13 @@ export const RegisterPage = () => {
       const registerData = {
         nomeUsuario: formData.username,
         senha: formData.password,
-        cep: formData.cep.replace(/\D/g, ''), 
+        cep: formData.cep.replace(/\D/g, ''),
         logradouro: formData.logradouro,
         estado: formData.estado,
         cidade: formData.cidade,
         bairro: formData.bairro,
         numero: formData.numero,
-        complemento: formData.complemento || '', 
+        complemento: formData.complemento || '',
         latitude: formData.latitude ? parseFloat(formData.latitude) : null,
         longitude: formData.longitude ? parseFloat(formData.longitude) : null
       };

@@ -7,15 +7,11 @@ import { CreateSolicitation } from "@/pages/Residential/CreateSolicitation";
 import { MySolicitations } from "@/pages/Residential/MySolicitations";
 import { Solicitations as CollectorSolicitations } from "@/pages/Collector/Solicitations";
 import { PrivateRoute } from "./PrivateRoute";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const AppRoutes = () => {
-  const getUser = () => {
-    const raw = localStorage.getItem("user");
-    return raw ? JSON.parse(raw) : null;
-  };
-
-  const user = getUser();
-  const perfil = user?.perfil || null;
+  const { user } = useAuth();
+  const perfil = user?.perfil?.toLowerCase() || null;
 
   return (
     <Router>
@@ -34,7 +30,7 @@ export const AppRoutes = () => {
 
         {/* Auth */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/cadastro" element={<RegisterPage />} />
 
         {/* Dashboard comum */}
         <Route

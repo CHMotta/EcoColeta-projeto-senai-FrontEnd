@@ -1,13 +1,13 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from '@contexts/AuthContext';
+import { AuthProvider, useAuth } from '@contexts/AuthContext';
 import { LoginPage } from '@pages/Auth/Login';
 import { RegisterPage } from '@pages/Auth/Register';
 import { CollectorSolicitationsPage } from '@pages/Collector/Solicitations';
 import DashboardPage from './pages/Dashboard';
 
 const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
-  const user = localStorage.getItem('user');
+  const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
 };
 
