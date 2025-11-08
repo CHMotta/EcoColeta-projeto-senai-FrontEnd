@@ -4,27 +4,17 @@ import DashboardCards from "@/components/organisms/DashboardCards";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
 import { ColorSchemeToggle } from "@/components/atoms/ColorSchemeToggle";
 import { solicitacoesMock } from "@/data/solicitacoesMock";
+import { useAuth } from "@/contexts/AuthContext";
 import "./styles.css";
 
-interface User {
-  username: string;
-  perfil: "residencial" | "coletor";
-}
-
 const DashboardPage: React.FC = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const { user } = useAuth();
   const [solicitacoes, setSolicitacoes] = useState<Solicitacoes[]>([]);
 
   useEffect(() => {
-    // Carrega usuário logado do localStorage
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) setUser(JSON.parse(storedUser));
-
-    // Mock de solicitações
     setSolicitacoes(solicitacoesMock);
   }, []);
 
-  // Contadores
   const totalSolicitacoes = solicitacoes.length;
   const aguardandoCount = solicitacoes.filter(s => s.status === "AGUARDANDO").length;
   const coletadasCount = solicitacoes.filter(s => s.status === "COLETADO" || s.status === "FINALIZADA").length;
@@ -45,10 +35,10 @@ const DashboardPage: React.FC = () => {
       <main className="dashboard-main">
         <header className="dashboard-header">
           <h2 className="dashboard-welcome">
-            {user ? `Bem-vindo, ${user.username}!` : "Bem-vindo ao Sistema de Coletas!"}
+            {user ? `Bem-vindo, ${user.nomeUsuario}!` : "Bem-vindo ao Sistema de Coletas!"}
           </h2>
           <p className="dashboard-subtitle">
-            {user?.perfil === "coletor"
+            {user?.perfil?.toLowerCase() === "coletor"
               ? "Acompanhe suas coletas e o status das solicitações."
               : "Gerencie suas solicitações de coleta de forma simples e rápida."}
           </p>
@@ -57,7 +47,7 @@ const DashboardPage: React.FC = () => {
         {/* Cards de resumo */}
         {user && (
           <DashboardCards
-            perfil={user.perfil}
+            perfil={user.perfil?.toLowerCase() as "residencial" | "coletor"}
             solicitacoesCount={totalSolicitacoes}
             concluidasCount={coletadasCount}
             pendentesCount={aguardandoCount}
