@@ -206,6 +206,17 @@
   box-shadow: var(--shadow-lg), 0 0 20px rgba(16, 185, 129, 0.3);
 }
 
+.btn-secondary {
+  background: linear-gradient(135deg, #6B7280, #9CA3AF);
+  color: var(--neutral-0);
+  box-shadow: var(--shadow-base);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(107, 114, 128, 0.3);
+}
+
 .btn-danger {
   background: linear-gradient(135deg, #EF4444, #F87171);
   color: var(--neutral-0);
@@ -215,6 +226,17 @@
 .btn-danger:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg), 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+.btn-info {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+  color: var(--neutral-0);
+  box-shadow: var(--shadow-base);
+}
+
+.btn-info:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(59, 130, 246, 0.3);
 }
 
 .feedback-box {

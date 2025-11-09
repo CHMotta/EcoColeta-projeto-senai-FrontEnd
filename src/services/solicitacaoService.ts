@@ -16,11 +16,12 @@ export const solicitacaoService = {
   },
 
   /**
-   * Busca todas as solicitações com status AGUARDANDO (para coletor)
-   * Endpoint: GET /api/coletas/aguardando
+   * Busca todas as solicitações (para coletor)
+   * O coletor vê todas as solicitações e usa filtros na tela
+   * Endpoint: GET /api/coletas
    */
   async getSolicitacoesAguardando(): Promise<SolicitacaoColeta[]> {
-    const response = await api.get<SolicitacaoColeta[]>('/coletas/aguardando');
+    const response = await api.get<SolicitacaoColeta[]>('/coletas');
     return response.data;
   },
 

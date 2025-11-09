@@ -4,7 +4,7 @@ import './styles.css';
 
 interface SolicitationCardProps {
   solicitation: SolicitacaoColeta;
-  onAction?: (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => void;
+  onAction?: (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback' | 'addFeedback') => void;
   isCollectorView?: boolean;
 }
 
@@ -36,7 +36,6 @@ export const SolicitationCard = ({
 }: SolicitationCardProps) => {
 
   const formatDate = (dateString: string) => {
-    // Parse date without timezone issues
     const [year, month, day] = dateString.split('-');
     const date = new Date(Number(year), Number(month) - 1, Number(day));
     return date.toLocaleDateString('pt-BR');
@@ -46,7 +45,6 @@ export const SolicitationCard = ({
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Parse date without timezone issues
     const [year, month, day] = dateString.split('-');
     const targetDate = new Date(Number(year), Number(month) - 1, Number(day));
     targetDate.setHours(0, 0, 0, 0);
@@ -69,7 +67,7 @@ export const SolicitationCard = ({
     return isCollected ? 'Coletado em' : 'Agendado para';
   };
 
-  const handleAction = (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => {
+  const handleAction = (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback' | 'addFeedback') => {
     if (onAction) {
       onAction(action);
     }
@@ -143,12 +141,29 @@ export const SolicitationCard = ({
             )}
 
             {solicitation.status === SolicitationStatus.COLETADA && (
-              <button
-                className="btn btn-success"
-                onClick={() => handleAction('validate')}
-              >
-                Validar
-              </button>
+              <>
+                {solicitation.feedback ? (
+                  <button
+                    className="btn btn-info"
+                    onClick={() => handleAction('viewFeedback')}
+                  >
+                    👁️ Ver Meu Feedback
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => handleAction('addFeedback')}
+                  >
+                    💬 Adicionar Feedback
+                  </button>
+                )}
+                <button
+                  className="btn btn-success"
+                  onClick={() => handleAction('validate')}
+                >
+                  ✅ Finalizar Coleta
+                </button>
+              </>
             )}
           </>
         ) : (
