@@ -1,11 +1,12 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { LoginPage } from "@/pages/Auth/Login";
 import { RegisterPage } from "@/pages/Auth/Register";
 import DashboardPage from "@/pages/Dashboard";
-import { Home as ResidentialHome } from "@/pages/Residential/Home";
-import { CreateSolicitation } from "@/pages/Residential/CreateSolicitation";
-import { MySolicitations } from "@/pages/Residential/MySolicitations";
-import { Solicitations as CollectorSolicitations } from "@/pages/Collector/Solicitations";
+import { ResidentialHomePage } from "@/pages/Residential/Home";
+import { CreateSolicitationPage } from "@/pages/Residential/CreateSolicitation";
+import { MySolicitationsPage } from "@/pages/Residential/MySolicitations";
+import { ProfilePage } from "@/pages/Residential/Profile";
+import { CollectorSolicitationsPage } from "@/pages/Collector/Solicitations";
 import { PrivateRoute } from "./PrivateRoute";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -14,7 +15,6 @@ export const AppRoutes = () => {
   const perfil = user?.perfil?.toLowerCase() || null;
 
   return (
-    <Router>
       <Routes>
         {/* Rota inicial → redireciona com base no login */}
         <Route
@@ -42,12 +42,22 @@ export const AppRoutes = () => {
           }
         />
 
-        {/* Rotas para perfil Residencial */}
+        {/* Rota de Solicitações - componente único que se adapta ao perfil */}
+        <Route
+          path="/solicitacoes"
+          element={
+            <PrivateRoute>
+              <CollectorSolicitationsPage />
+            </PrivateRoute>
+          }
+        />
+
+        {/* Rotas específicas para perfil Residencial */}
         <Route
           path="/residential/home"
           element={
             <PrivateRoute allowedProfile="residencial">
-              <ResidentialHome />
+              <ResidentialHomePage />
             </PrivateRoute>
           }
         />
@@ -56,26 +66,16 @@ export const AppRoutes = () => {
           path="/residential/create-solicitation"
           element={
             <PrivateRoute allowedProfile="residencial">
-              <CreateSolicitation />
+              <CreateSolicitationPage />
             </PrivateRoute>
           }
         />
 
         <Route
-          path="/residential/my-solicitations"
+          path="/perfil"
           element={
             <PrivateRoute allowedProfile="residencial">
-              <MySolicitations />
-            </PrivateRoute>
-          }
-        />
-
-        {/* Rotas para perfil Coletor */}
-        <Route
-          path="/collector/solicitations"
-          element={
-            <PrivateRoute allowedProfile="coletor">
-              <CollectorSolicitations />
+              <ProfilePage />
             </PrivateRoute>
           }
         />
@@ -84,17 +84,14 @@ export const AppRoutes = () => {
         <Route
           path="*"
           element={
-            perfil === "coletor" ? (
-              <Navigate to="/collector/solicitations" replace />
-            ) : perfil === "residencial" ? (
-              <Navigate to="/residential/home" replace />
+            user ? (
+              <Navigate to="/dashboard" replace />
             ) : (
               <Navigate to="/login" replace />
             )
           }
         />
       </Routes>
-    </Router>
   );
 };
 

@@ -111,6 +111,8 @@ export const getErrorMessage = (error: unknown): string => {
         return 'Você não tem permissão para esta ação.';
       case 404:
         return 'Recurso não encontrado.';
+      case 409:
+        return 'Conflito nos dados. Verifique as informações fornecidas.';
       case 500:
         return 'Erro no servidor. Tente novamente mais tarde.';
       default:
