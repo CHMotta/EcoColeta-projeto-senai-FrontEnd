@@ -3,22 +3,58 @@ import MenuSidebar from "@/components/organisms/MenuSidebar";
 import DashboardCards from "@/components/organisms/DashboardCards";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
 import { ColorSchemeToggle } from "@/components/atoms/ColorSchemeToggle";
-import { solicitacoesMock } from "@/data/solicitacoesMock";
 import { useAuth } from "@/contexts/AuthContext";
+import { solicitacaoService } from "@/services/solicitacaoService";
+import type { SolicitacaoColeta } from "@/types/solicitation.types";
+import { getErrorMessage } from "@/services/api";
 import "./styles.css";
 
 const DashboardPage: React.FC = () => {
   const { user } = useAuth();
-  const [solicitacoes, setSolicitacoes] = useState<Solicitacoes[]>([]);
+  const [solicitacoes, setSolicitacoes] = useState<SolicitacaoColeta[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>("");
 
   useEffect(() => {
-    setSolicitacoes(solicitacoesMock);
-  }, []);
+    const fetchSolicitacoes = async () => {
+      if (!user) return;
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const dados = user.perfil?.toLowerCase() === "coletor"
+          ? await solicitacaoService.getSolicitacoesAguardando()
+          : await solicitacaoService.getMinhasSolicitacoes();
+
+        setSolicitacoes(dados);
+      } catch (err) {
+        const errorMsg = getErrorMessage(err);
+        setError(errorMsg);
+        console.error("Erro ao buscar solicitações:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSolicitacoes();
+  }, [user]);
 
   const totalSolicitacoes = solicitacoes.length;
   const aguardandoCount = solicitacoes.filter(s => s.status === "AGUARDANDO").length;
   const coletadasCount = solicitacoes.filter(s => s.status === "COLETADO" || s.status === "FINALIZADA").length;
   const canceladasCount = solicitacoes.filter(s => s.status === "CANCELADA").length;
+
+  if (loading) {
+    return (
+      <div className="dashboard-container">
+        <MenuSidebar />
+        <main className="dashboard-main">
+          <p>Carregando solicitações...</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-container">
@@ -57,43 +93,56 @@ const DashboardPage: React.FC = () => {
         {/* Lista de solicitações */}
         <section className="dashboard-lastest">
           <h3 className="dashboard-section-title">Últimas Solicitações</h3>
-          <div className="dashboard-table-wrapper">
-            <table className="dashboard-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Usuário</th>
-                  <th>Data Agendada</th>
-                  <th>Status</th>
-                  <th>Materiais</th>
-                </tr>
-              </thead>
-              <tbody>
-                {solicitacoes.map((s) => (
-                  <tr key={s.id}>
-                    <td>{s.numero}</td>
-                    <td>{s.usuarioNome ?? "—"}</td>
-                    <td>{new Date(s.dataAgendada).toLocaleDateString("pt-BR")}</td>
-                    <td>
-                      <span
-                        className={`status-badge status-${s.status.toLowerCase()}`}
-                      >
-                        {s.status}
-                      </span>
-                    </td>
-                    <td>
-                      {s.materiais.map((m, i) => (
-                        <span key={i}>
-                          {m.tipo} ({m.quantidadeKg}kg)
-                          {i < s.materiais.length - 1 && ", "}
-                        </span>
-                      ))}
-                    </td>
+
+          {error && (
+            <div className="error-message">
+              <p>Erro ao carregar solicitações: {error}</p>
+            </div>
+          )}
+
+          {!error && solicitacoes.length === 0 && (
+            <p>Nenhuma solicitação encontrada.</p>
+          )}
+
+          {!error && solicitacoes.length > 0 && (
+            <div className="dashboard-table-wrapper">
+              <table className="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Usuário</th>
+                    <th>Data Agendada</th>
+                    <th>Status</th>
+                    <th>Materiais</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {solicitacoes.map((s) => (
+                    <tr key={s.id}>
+                      <td>#{s.id}</td>
+                      <td>{s.usuarioResidencial?.nomeUsuario ?? "—"}</td>
+                      <td>{new Date(s.dataAgenda).toLocaleDateString("pt-BR")}</td>
+                      <td>
+                        <span
+                          className={`status-badge status-${s.status.toLowerCase()}`}
+                        >
+                          {s.status}
+                        </span>
+                      </td>
+                      <td>
+                        {s.itemColeta.map((item, i) => (
+                          <span key={item.id}>
+                            {item.tipoMaterial} ({item.quantidadeEstimada}kg)
+                            {i < s.itemColeta.length - 1 && ", "}
+                          </span>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </main>
     </div>
