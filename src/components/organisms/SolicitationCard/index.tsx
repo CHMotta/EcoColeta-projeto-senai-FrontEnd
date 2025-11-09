@@ -17,14 +17,14 @@ const materialIcons: Record<MaterialType, string> = {
 
 const statusColors: Record<SolicitationStatus, string> = {
   [SolicitationStatus.AGUARDANDO]: 'status-waiting',
-  [SolicitationStatus.COLETADA]: 'status-collected',
+  [SolicitationStatus.COLETADO]: 'status-collected',
   [SolicitationStatus.FINALIZADA]: 'status-finished',
   [SolicitationStatus.CANCELADA]: 'status-cancelled'
 };
 
 const statusLabels: Record<SolicitationStatus, string> = {
   [SolicitationStatus.AGUARDANDO]: 'Aguardando',
-  [SolicitationStatus.COLETADA]: 'Coletada',
+  [SolicitationStatus.COLETADO]: 'Coletado',
   [SolicitationStatus.FINALIZADA]: 'Finalizada',
   [SolicitationStatus.CANCELADA]: 'Cancelada'
 };
@@ -60,7 +60,7 @@ export const SolicitationCard = ({
   };
 
   const getDateLabel = () => {
-    const isCollected = solicitation.status === SolicitationStatus.COLETADA ||
+    const isCollected = solicitation.status === SolicitationStatus.COLETADO ||
                         solicitation.status === SolicitationStatus.FINALIZADA;
     return isCollected ? 'Coletado em' : 'Agendado para';
   };
@@ -140,7 +140,7 @@ export const SolicitationCard = ({
               </button>
             )}
 
-            {solicitation.status === SolicitationStatus.COLETADA && (
+            {solicitation.status === SolicitationStatus.COLETADO && (
               <button
                 className="btn btn-success"
                 onClick={() => handleAction('validate')}
@@ -169,7 +169,7 @@ export const SolicitationCard = ({
               </>
             )}
 
-            {(solicitation.status === SolicitationStatus.COLETADA ||
+            {(solicitation.status === SolicitationStatus.COLETADO ||
               solicitation.status === SolicitationStatus.FINALIZADA) &&
               solicitation.feedback && (
                 <button

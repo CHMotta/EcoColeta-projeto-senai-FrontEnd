@@ -6,8 +6,23 @@ import { ColorSchemeToggle } from "@/components/atoms/ColorSchemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
 import { solicitacaoService } from "@/services/solicitacaoService";
 import type { SolicitacaoColeta } from "@/types/solicitation.types";
+import { SolicitationStatus } from "@/types/solicitation.types";
 import { getErrorMessage } from "@/services/api";
 import "./styles.css";
+
+const statusColors: Record<SolicitationStatus, string> = {
+  [SolicitationStatus.AGUARDANDO]: 'status-waiting',
+  [SolicitationStatus.COLETADO]: 'status-collected',
+  [SolicitationStatus.FINALIZADA]: 'status-finished',
+  [SolicitationStatus.CANCELADA]: 'status-cancelled'
+};
+
+const statusLabels: Record<SolicitationStatus, string> = {
+  [SolicitationStatus.AGUARDANDO]: 'Aguardando',
+  [SolicitationStatus.COLETADO]: 'Coletado',
+  [SolicitationStatus.FINALIZADA]: 'Finalizada',
+  [SolicitationStatus.CANCELADA]: 'Cancelada'
+};
 
 const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -123,10 +138,8 @@ const DashboardPage: React.FC = () => {
                       <td>{s.usuarioResidencial?.nomeUsuario ?? "—"}</td>
                       <td>{new Date(s.dataAgenda).toLocaleDateString("pt-BR")}</td>
                       <td>
-                        <span
-                          className={`status-badge status-${s.status.toLowerCase()}`}
-                        >
-                          {s.status}
+                        <span className={`status-badge ${statusColors[s.status]}`}>
+                          {statusLabels[s.status]}
                         </span>
                       </td>
                       <td>
