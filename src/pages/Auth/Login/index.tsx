@@ -6,6 +6,7 @@ import { Input } from '@atoms/Input';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
 import { WaveBackground } from '@atoms/WaveBackground';
+import { getErrorMessage } from '../../../services/api';
 import './styles.css';
 
 export const LoginPage = () => {
@@ -51,7 +52,8 @@ export const LoginPage = () => {
         setLoading(false);
         navigate('/dashboard');
       } catch (error) {
-        setGeneralError('Erro ao fazer login. Tente novamente.');
+        const errorMessage = getErrorMessage(error);
+        setGeneralError(errorMessage);
         setLoading(false);
       }
     }

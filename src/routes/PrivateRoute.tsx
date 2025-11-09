@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface PrivateRouteProps {
   children: React.ReactNode;
@@ -6,16 +7,16 @@ interface PrivateRouteProps {
 }
 
 export const PrivateRoute = ({ children, allowedProfile }: PrivateRouteProps) => {
-  const raw = localStorage.getItem("user");
-  const user = raw ? JSON.parse(raw) : null;
+  const { user } = useAuth();
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedProfile && user.perfil !== allowedProfile) {
-    // Se o usuário tenta acessar uma rota que não é do seu perfil
-    return user.perfil === "residencial" ? (
+  const userProfile = user.perfil?.toLowerCase();
+
+  if (allowedProfile && userProfile !== allowedProfile) {
+    return userProfile === "residencial" ? (
       <Navigate to="/residential/home" replace />
     ) : (
       <Navigate to="/collector/solicitations" replace />

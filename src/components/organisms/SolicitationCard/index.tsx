@@ -4,7 +4,7 @@ import './styles.css';
 
 interface SolicitationCardProps {
   solicitation: SolicitacaoColeta;
-  onAction?: (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => void;
+  onAction?: (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback' | 'addFeedback') => void;
   isCollectorView?: boolean;
 }
 
@@ -36,7 +36,8 @@ export const SolicitationCard = ({
 }: SolicitationCardProps) => {
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
+    const [year, month, day] = dateString.split('-');
+    const date = new Date(Number(year), Number(month) - 1, Number(day));
     return date.toLocaleDateString('pt-BR');
   };
 
@@ -44,7 +45,8 @@ export const SolicitationCard = ({
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const targetDate = new Date(dateString);
+    const [year, month, day] = dateString.split('-');
+    const targetDate = new Date(Number(year), Number(month) - 1, Number(day));
     targetDate.setHours(0, 0, 0, 0);
 
     const diffTime = targetDate.getTime() - today.getTime();
@@ -65,7 +67,7 @@ export const SolicitationCard = ({
     return isCollected ? 'Coletado em' : 'Agendado para';
   };
 
-  const handleAction = (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => {
+  const handleAction = (action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback' | 'addFeedback') => {
     if (onAction) {
       onAction(action);
     }
@@ -83,10 +85,10 @@ export const SolicitationCard = ({
         <h3 className="solicitation-number">#{solicitation.id}</h3>
         <div className="date-info">
           <span className="solicitation-date">
-            📅 {getDateLabel()} {formatDate(solicitation.dataAgendada)}
+            📅 {getDateLabel()} {formatDate(solicitation.dataAgenda)}
           </span>
           <span className="time-indicator">
-            ⏱️ {getTimeIndicator(solicitation.dataAgendada)}
+            ⏱️ {getTimeIndicator(solicitation.dataAgenda)}
           </span>
         </div>
       </div>
@@ -95,11 +97,11 @@ export const SolicitationCard = ({
       <div className="materials-list">
         <h4 className="materials-title">Materiais:</h4>
         <div className="materials-grid">
-          {solicitation.itens.map((item) => (
+          {solicitation.itemColeta.map((item) => (
             <div key={item.id} className="material-item">
-              <span className="material-icon">{materialIcons[item.tipo]}</span>
+              <span className="material-icon">{materialIcons[item.tipoMaterial]}</span>
               <span className="material-info">
-                {item.quantidadeEstimada}kg de {item.tipo.toLowerCase()}
+                {item.quantidadeEstimada}kg de {item.tipoMaterial.toLowerCase()}
               </span>
             </div>
           ))}
@@ -107,15 +109,13 @@ export const SolicitationCard = ({
       </div>
 
       {/* User Info (for collector view) */}
-      {isCollectorView && solicitation.usuario && (
+      {isCollectorView && solicitation.usuarioResidencial && (
         <div className="user-info">
-          <p className="user-name">👤 {solicitation.usuario.nomeUsuario}</p>
-          {solicitation.usuario.endereco && (
-            <p className="user-address">
-              📍 {solicitation.usuario.endereco.logradouro}, {solicitation.usuario.endereco.numero}
-              {' - '}{solicitation.usuario.endereco.bairro}
-            </p>
-          )}
+          <p className="user-name">👤 {solicitation.usuarioResidencial.nomeUsuario}</p>
+          <p className="user-address">
+            📍 {solicitation.usuarioResidencial.logradouro}, {solicitation.usuarioResidencial.numero}
+            {' - '}{solicitation.usuarioResidencial.bairro}
+          </p>
         </div>
       )}
 
@@ -141,12 +141,29 @@ export const SolicitationCard = ({
             )}
 
             {solicitation.status === SolicitationStatus.COLETADA && (
-              <button
-                className="btn btn-success"
-                onClick={() => handleAction('validate')}
-              >
-                Validar
-              </button>
+              <>
+                {solicitation.feedback ? (
+                  <button
+                    className="btn btn-info"
+                    onClick={() => handleAction('viewFeedback')}
+                  >
+                    👁️ Ver Meu Feedback
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => handleAction('addFeedback')}
+                  >
+                    💬 Adicionar Feedback
+                  </button>
+                )}
+                <button
+                  className="btn btn-success"
+                  onClick={() => handleAction('validate')}
+                >
+                  ✅ Finalizar Coleta
+                </button>
+              </>
             )}
           </>
         ) : (

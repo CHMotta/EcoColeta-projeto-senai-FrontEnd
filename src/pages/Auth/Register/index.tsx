@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@atoms/Input';
 import { Select } from '@atoms/Select';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
 import { WaveBackground } from '@atoms/WaveBackground';
+import { authService } from '../../../services/authService';
+import { getErrorMessage } from '../../../services/api';
 import './styles.css';
 
 const estados = [
@@ -39,6 +41,7 @@ const estados = [
 ];
 
 export const RegisterPage = () => {
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     // Dados da Conta
@@ -61,22 +64,44 @@ export const RegisterPage = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const [generalError, setGeneralError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const handleCepSearch = async (cep: string) => {
     const cleanCep = cep.replace(/\D/g, '');
+
     if (cleanCep.length === 8) {
       setLoading(true);
-      try {
-        const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-        const data = await response.json();
 
-        if (!data.erro) {
+      try {
+        const viaCepResponse = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+        const viaCepData = await viaCepResponse.json();
+
+        if (!viaCepData.erro) {
+          let latitude = '';
+          let longitude = '';
+
+          try {
+            const geoResponse = await fetch(`https://cep.awesomeapi.com.br/json/${cleanCep}`);
+            const geoData = await geoResponse.json();
+
+            if (geoData && geoData.lat && geoData.lng) {
+              latitude = geoData.lat;
+              longitude = geoData.lng;
+            }
+          } catch (geoError) {
+            console.error('Não foi possível obter coordenadas automaticamente');
+          }
+
           setFormData(prev => ({
             ...prev,
-            logradouro: data.logradouro,
-            estado: data.uf,
-            cidade: data.localidade,
-            bairro: data.bairro
+            logradouro: viaCepData.logradouro,
+            estado: viaCepData.uf,
+            cidade: viaCepData.localidade,
+            bairro: viaCepData.bairro,
+            latitude: latitude,
+            longitude: longitude,
+            confirmLocation: false
           }));
         }
       } catch (error) {
@@ -95,8 +120,11 @@ export const RegisterPage = () => {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
 
-    if (name === 'cep' && value.length === 9) {
-      handleCepSearch(value);
+    if (name === 'cep') {
+      const cleanCep = value.replace(/\D/g, '');
+      if (cleanCep.length === 8) {
+        handleCepSearch(value);
+      }
     }
   };
 
@@ -115,9 +143,15 @@ export const RegisterPage = () => {
       if (!formData.numero) newErrors.numero = 'Número obrigatório';
       if (!formData.estado) newErrors.estado = 'Estado obrigatório';
     } else if (step === 3) {
-      if (!formData.latitude) newErrors.latitude = 'Latitude obrigatória';
-      if (!formData.longitude) newErrors.longitude = 'Longitude obrigatória';
-      if (!formData.confirmLocation) newErrors.confirmLocation = 'Confirme a localização';
+      if (formData.latitude && !formData.longitude) {
+        newErrors.longitude = 'Longitude obrigatória quando latitude é informada';
+      }
+      if (formData.longitude && !formData.latitude) {
+        newErrors.latitude = 'Latitude obrigatória quando longitude é informada';
+      }
+      if ((formData.latitude || formData.longitude) && !formData.confirmLocation) {
+        newErrors.confirmLocation = 'Confirme a localização exibida no mapa';
+      }
     }
 
     setErrors(newErrors);
@@ -134,11 +168,42 @@ export const RegisterPage = () => {
     setCurrentStep(prev => prev - 1);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (validateStep(3)) {
-      console.log('Formulário válido:', formData);
-      // integração com o backend
+
+    if (!validateStep(3)) return;
+
+    setLoading(true);
+    setGeneralError('');
+    setSuccessMessage('');
+
+    try {
+      const registerData = {
+        nomeUsuario: formData.username,
+        senha: formData.password,
+        cep: formData.cep.replace(/\D/g, ''),
+        logradouro: formData.logradouro,
+        estado: formData.estado,
+        cidade: formData.cidade,
+        bairro: formData.bairro,
+        numero: formData.numero,
+        complemento: formData.complemento || '',
+        latitude: formData.latitude ? parseFloat(formData.latitude) : null,
+        longitude: formData.longitude ? parseFloat(formData.longitude) : null
+      };
+
+      await authService.register(registerData);
+
+      setSuccessMessage('Cadastro realizado com sucesso! Redirecionando para o login...');
+
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
+
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      setGeneralError(errorMessage);
+      setLoading(false);
     }
   };
 
@@ -329,17 +394,17 @@ export const RegisterPage = () => {
             {/* Step 3: GeoLocalização */}
             {currentStep === 3 && (
               <div className="form-step">
-                <h2 className="step-title">Localização Geográfica</h2>
+                <h2 className="step-title">Localização Geográfica (Opcional)</h2>
+                <p className="step-description">Você pode pular esta etapa e adicionar a localização posteriormente.</p>
 
                 <div className="form-grid">
                   <div className="col-md-6">
                     <Input
-                      label="Latitude"
+                      label="Latitude (Opcional)"
                       name="latitude"
                       value={formData.latitude}
                       onChange={handleInputChange}
                       error={errors.latitude}
-                      required
                       placeholder="-23.550520"
                       icon={<>📍</>}
                     />
@@ -347,12 +412,11 @@ export const RegisterPage = () => {
 
                   <div className="col-md-6">
                     <Input
-                      label="Longitude"
+                      label="Longitude (Opcional)"
                       name="longitude"
                       value={formData.longitude}
                       onChange={handleInputChange}
                       error={errors.longitude}
-                      required
                       placeholder="-46.633308"
                       icon={<>📍</>}
                     />
@@ -388,16 +452,26 @@ export const RegisterPage = () => {
                 )}
 
                 <div className="form-actions">
-                  <button type="button" className="btn btn-secondary" onClick={handlePreviousStep}>
+                  <button type="button" className="btn btn-secondary" onClick={handlePreviousStep} disabled={loading}>
                     Voltar
                   </button>
-                  <button type="submit" className="btn btn-primary">
-                    Cadastrar
+                  <button type="submit" className="btn btn-primary" disabled={loading}>
+                    {loading ? 'Cadastrando...' : 'Cadastrar'}
                   </button>
                 </div>
               </div>
             )}
           </form>
+
+          {/* Mensagem de sucesso */}
+          {successMessage && (
+            <p className="success-message-general">{successMessage}</p>
+          )}
+
+          {/* Mensagem de erro */}
+          {generalError && (
+            <p className="error-message-general">{generalError}</p>
+          )}
 
           {/* Link para login */}
           <p className="login-link">

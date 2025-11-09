@@ -249,6 +249,36 @@
   transition: all var(--transition-base);
 }
 
+/* Mensagens de feedback */
+.error-message-general {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  margin-top: var(--spacing-4);
+}
+
+.success-message-general {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #10b981;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-md);
+  font-size: var(--spacing-sm);
+  text-align: center;
+  margin-top: var(--spacing-4);
+}
+
+.step-description {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-4);
+  text-align: center;
+}
+
 .login-link a:hover {
   text-decoration: underline;
 }

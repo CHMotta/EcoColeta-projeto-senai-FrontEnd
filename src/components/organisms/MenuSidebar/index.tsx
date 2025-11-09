@@ -7,14 +7,14 @@ import {
   Truck,
   User,
 } from "lucide-react"; // Ícones modernos
+import { useAuth } from "@/contexts/AuthContext";
 import "./styles.css";
 
 const MenuSidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, logout: authLogout } = useAuth();
 
-  const raw = localStorage.getItem("user");
-  const user = raw ? JSON.parse(raw) : null;
   const perfil = user?.perfil?.toLowerCase() ?? "residencial";
 
   const handleNavigate = (path: string) => {
@@ -22,7 +22,7 @@ const MenuSidebar: React.FC = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    authLogout();
     navigate("/login");
   };
 
