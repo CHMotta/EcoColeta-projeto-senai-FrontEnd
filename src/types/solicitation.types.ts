@@ -13,7 +13,7 @@ export const enum MaterialState {
 
 export const enum SolicitationStatus {
   AGUARDANDO = 'AGUARDANDO',
-  COLETADO = 'COLETADO',
+  COLETADA = 'COLETADA',
   FINALIZADA = 'FINALIZADA',
   CANCELADA = 'CANCELADA'
 }

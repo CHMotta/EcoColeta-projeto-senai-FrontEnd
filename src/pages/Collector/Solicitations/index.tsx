@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useToast } from '../../../contexts/ToastContext';
 import { MenuSidebar } from '@organisms/MenuSidebar';
 import { SolicitationCard } from '@organisms/SolicitationCard';
 import { SolicitationFilters } from '@molecules/SolicitationFilters';
 import { FeedbackModal } from '@molecules/FeedbackModal';
 import { NewSolicitationModal } from '@molecules/NewSolicitationModal';
+import { EditSolicitationModal } from '@molecules/EditSolicitationModal';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
 import type { SolicitacaoColeta } from '../../../types/solicitation.types';
@@ -15,6 +17,7 @@ import './styles.css';
 
 export const CollectorSolicitationsPage = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const [solicitations, setSolicitations] = useState<SolicitacaoColeta[]>([]);
   const [filteredSolicitations, setFilteredSolicitations] = useState<SolicitacaoColeta[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +36,13 @@ export const CollectorSolicitationsPage = () => {
     solicitationNumber: 0
   });
   const [isNewSolicitationModalOpen, setIsNewSolicitationModalOpen] = useState(false);
+  const [editModal, setEditModal] = useState<{
+    isOpen: boolean;
+    solicitation: SolicitacaoColeta | null;
+  }>({
+    isOpen: false,
+    solicitation: null
+  });
 
   const isCollectorView = user?.perfil === UserProfile.COLETOR;
   const pageTitle = isCollectorView ? 'Solicitações de Coleta' : 'Minhas Solicitações';
@@ -105,6 +115,7 @@ export const CollectorSolicitationsPage = () => {
       const solicitacaoData = {
         dataAgenda: data.scheduledDate,
         observacoes: data.observations || '',
+        usuarioResidencialId: user?.id, // ID do usuário logado
         itemColeta: data.materials.map((material: any) => ({
           tipoMaterial: material.tipo,
           quantidadeEstimada: material.quantidade,
@@ -114,13 +125,50 @@ export const CollectorSolicitationsPage = () => {
 
       await solicitacaoService.criar(solicitacaoData);
       setIsNewSolicitationModalOpen(false);
+      toast.success('Solicitação criada com sucesso!');
 
       // Recarregar lista
       await loadSolicitations();
     } catch (err) {
       const errorMsg = getErrorMessage(err);
       setError(errorMsg);
+      toast.error(`Erro ao criar solicitação: ${errorMsg}`);
       console.error('Erro ao criar nova solicitação:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEditSolicitation = async (data: any) => {
+    if (!editModal.solicitation) return;
+
+    try {
+      setLoading(true);
+      setError('');
+
+      // Transformar dados do modal para o formato esperado pelo backend
+      const solicitacaoData = {
+        dataAgenda: data.scheduledDate,
+        observacoes: data.observations || '',
+        usuarioResidencialId: user?.id,
+        itemColeta: data.materials.map((material: any) => ({
+          tipoMaterial: material.tipo,
+          quantidadeEstimada: material.quantidade,
+          qualidade: material.estado
+        }))
+      };
+
+      await solicitacaoService.atualizar(editModal.solicitation.id, solicitacaoData);
+      setEditModal({ isOpen: false, solicitation: null });
+      toast.success('Solicitação editada com sucesso!');
+
+      // Recarregar lista
+      await loadSolicitations();
+    } catch (err) {
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      toast.error(`Erro ao editar solicitação: ${errorMsg}`);
+      console.error('Erro ao editar solicitação:', err);
     } finally {
       setLoading(false);
     }
@@ -140,8 +188,13 @@ export const CollectorSolicitationsPage = () => {
     }
 
     if (action === 'edit') {
-      // TODO: Implementar modal de edição
-      alert(`Funcionalidade de edição em desenvolvimento`);
+      const solicitation = solicitations.find(s => s.id === solicitationId);
+      if (solicitation) {
+        setEditModal({
+          isOpen: true,
+          solicitation: solicitation
+        });
+      }
       return;
     }
 
@@ -151,10 +204,13 @@ export const CollectorSolicitationsPage = () => {
 
       if (action === 'collect') {
         await solicitacaoService.coletar(solicitationId);
+        toast.success('Coleta aceita com sucesso!');
       } else if (action === 'validate') {
         await solicitacaoService.finalizar(solicitationId);
+        toast.success('Coleta finalizada com sucesso!');
       } else if (action === 'cancel') {
         await solicitacaoService.cancelar(solicitationId);
+        toast.success('Solicitação cancelada com sucesso!');
       }
 
       // Recarregar lista após ação
@@ -162,6 +218,7 @@ export const CollectorSolicitationsPage = () => {
     } catch (err) {
       const errorMsg = getErrorMessage(err);
       setError(errorMsg);
+      toast.error(`Erro: ${errorMsg}`);
       console.error(`Erro ao executar ação ${action}:`, err);
     } finally {
       setLoading(false);
@@ -192,6 +249,14 @@ export const CollectorSolicitationsPage = () => {
         isOpen={isNewSolicitationModalOpen}
         onClose={() => setIsNewSolicitationModalOpen(false)}
         onSubmit={handleNewSolicitation}
+      />
+
+      {/* Modal de Edição de Solicitação */}
+      <EditSolicitationModal
+        isOpen={editModal.isOpen}
+        onClose={() => setEditModal({ isOpen: false, solicitation: null })}
+        onSubmit={handleEditSolicitation}
+        solicitation={editModal.solicitation}
       />
 
       {/* Conteúdo principal */}

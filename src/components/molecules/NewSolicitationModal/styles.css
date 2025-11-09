@@ -283,7 +283,6 @@
 
 .date-input::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  filter: var(--theme) === 'dark' ? invert(1) : invert(0);
 }
 
 /* Textarea */

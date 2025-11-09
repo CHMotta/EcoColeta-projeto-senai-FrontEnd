@@ -12,14 +12,14 @@ import "./styles.css";
 
 const statusColors: Record<SolicitationStatus, string> = {
   [SolicitationStatus.AGUARDANDO]: 'status-waiting',
-  [SolicitationStatus.COLETADO]: 'status-collected',
+  [SolicitationStatus.COLETADA]: 'status-collected',
   [SolicitationStatus.FINALIZADA]: 'status-finished',
   [SolicitationStatus.CANCELADA]: 'status-cancelled'
 };
 
 const statusLabels: Record<SolicitationStatus, string> = {
   [SolicitationStatus.AGUARDANDO]: 'Aguardando',
-  [SolicitationStatus.COLETADO]: 'Coletado',
+  [SolicitationStatus.COLETADA]: 'Coletada',
   [SolicitationStatus.FINALIZADA]: 'Finalizada',
   [SolicitationStatus.CANCELADA]: 'Cancelada'
 };
@@ -29,6 +29,13 @@ const DashboardPage: React.FC = () => {
   const [solicitacoes, setSolicitacoes] = useState<SolicitacaoColeta[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
+
+  const formatDate = (dateString: string) => {
+    // Parse date without timezone issues
+    const [year, month, day] = dateString.split('-');
+    const date = new Date(Number(year), Number(month) - 1, Number(day));
+    return date.toLocaleDateString('pt-BR');
+  };
 
   useEffect(() => {
     const fetchSolicitacoes = async () => {
@@ -57,7 +64,7 @@ const DashboardPage: React.FC = () => {
 
   const totalSolicitacoes = solicitacoes.length;
   const aguardandoCount = solicitacoes.filter(s => s.status === "AGUARDANDO").length;
-  const coletadasCount = solicitacoes.filter(s => s.status === "COLETADO" || s.status === "FINALIZADA").length;
+  const coletadasCount = solicitacoes.filter(s => s.status === "COLETADA" || s.status === "FINALIZADA").length;
   const canceladasCount = solicitacoes.filter(s => s.status === "CANCELADA").length;
 
   if (loading) {
@@ -136,7 +143,7 @@ const DashboardPage: React.FC = () => {
                     <tr key={s.id}>
                       <td>#{s.id}</td>
                       <td>{s.usuarioResidencial?.nomeUsuario ?? "—"}</td>
-                      <td>{new Date(s.dataAgenda).toLocaleDateString("pt-BR")}</td>
+                      <td>{formatDate(s.dataAgenda)}</td>
                       <td>
                         <span className={`status-badge ${statusColors[s.status]}`}>
                           {statusLabels[s.status]}
