@@ -83,10 +83,10 @@ export const SolicitationCard = ({
         <h3 className="solicitation-number">#{solicitation.id}</h3>
         <div className="date-info">
           <span className="solicitation-date">
-            📅 {getDateLabel()} {formatDate(solicitation.dataAgendada)}
+            📅 {getDateLabel()} {formatDate(solicitation.dataAgenda)}
           </span>
           <span className="time-indicator">
-            ⏱️ {getTimeIndicator(solicitation.dataAgendada)}
+            ⏱️ {getTimeIndicator(solicitation.dataAgenda)}
           </span>
         </div>
       </div>
@@ -95,11 +95,11 @@ export const SolicitationCard = ({
       <div className="materials-list">
         <h4 className="materials-title">Materiais:</h4>
         <div className="materials-grid">
-          {solicitation.itens.map((item) => (
+          {solicitation.itemColeta.map((item) => (
             <div key={item.id} className="material-item">
-              <span className="material-icon">{materialIcons[item.tipo]}</span>
+              <span className="material-icon">{materialIcons[item.tipoMaterial]}</span>
               <span className="material-info">
-                {item.quantidadeEstimada}kg de {item.tipo.toLowerCase()}
+                {item.quantidadeEstimada}kg de {item.tipoMaterial.toLowerCase()}
               </span>
             </div>
           ))}
@@ -107,15 +107,13 @@ export const SolicitationCard = ({
       </div>
 
       {/* User Info (for collector view) */}
-      {isCollectorView && solicitation.usuario && (
+      {isCollectorView && solicitation.usuarioResidencial && (
         <div className="user-info">
-          <p className="user-name">👤 {solicitation.usuario.nomeUsuario}</p>
-          {solicitation.usuario.endereco && (
-            <p className="user-address">
-              📍 {solicitation.usuario.endereco.logradouro}, {solicitation.usuario.endereco.numero}
-              {' - '}{solicitation.usuario.endereco.bairro}
-            </p>
-          )}
+          <p className="user-name">👤 {solicitation.usuarioResidencial.nomeUsuario}</p>
+          <p className="user-address">
+            📍 {solicitation.usuarioResidencial.logradouro}, {solicitation.usuarioResidencial.numero}
+            {' - '}{solicitation.usuarioResidencial.bairro}
+          </p>
         </div>
       )}
 

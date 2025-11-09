@@ -7,124 +7,18 @@ import { FeedbackModal } from '@molecules/FeedbackModal';
 import { NewSolicitationModal } from '@molecules/NewSolicitationModal';
 import { ThemeToggle } from '@atoms/ThemeToggle';
 import { ColorSchemeToggle } from '@atoms/ColorSchemeToggle';
-import { SolicitationStatus, MaterialType, MaterialState } from '../../../types/solicitation.types';
 import type { SolicitacaoColeta } from '../../../types/solicitation.types';
 import { UserProfile } from '../../../types/user.types';
+import { solicitacaoService } from '../../../services/solicitacaoService';
+import { getErrorMessage } from '../../../services/api';
 import './styles.css';
-
-// Mock data - TODO: Remover quando backend estiver integrado
-const mockSolicitations: SolicitacaoColeta[] = [
-  {
-    id: 154545,
-    status: SolicitationStatus.AGUARDANDO,
-    dataSolicitacao: '2025-10-01T10:00:00',
-    dataAgendada: '2025-11-10',
-    observacoes: 'Material separado e limpo',
-    itens: [
-      {
-        id: 1,
-        tipo: MaterialType.PLASTICO,
-        quantidadeEstimada: 12,
-        estado: MaterialState.BOM
-      },
-      {
-        id: 2,
-        tipo: MaterialType.METAL,
-        quantidadeEstimada: 5,
-        estado: MaterialState.OTIMO
-      }
-    ],
-    usuario: {
-      id: 1,
-      nomeUsuario: 'João Silva',
-      endereco: {
-        logradouro: 'Rua das Flores',
-        numero: '123',
-        bairro: 'Centro',
-        cidade: 'Joinville',
-        estado: 'SC'
-      }
-    }
-  },
-  {
-    id: 154546,
-    status: SolicitationStatus.COLETADA,
-    dataSolicitacao: '2025-09-28T14:00:00',
-    dataAgendada: '2025-11-08',
-    feedback: 'Material bem separado',
-    itens: [
-      {
-        id: 3,
-        tipo: MaterialType.VIDRO,
-        quantidadeEstimada: 8,
-        quantidadeValidada: 7.5,
-        estado: MaterialState.BOM
-      },
-      {
-        id: 4,
-        tipo: MaterialType.PAPEL,
-        quantidadeEstimada: 3,
-        quantidadeValidada: 3.2,
-        estado: MaterialState.OTIMO
-      }
-    ],
-    usuario: {
-      id: 2,
-      nomeUsuario: 'Maria Santos',
-      endereco: {
-        logradouro: 'Av. Principal',
-        numero: '456',
-        bairro: 'América',
-        cidade: 'Joinville',
-        estado: 'SC'
-      }
-    }
-  },
-  {
-    id: 154547,
-    status: SolicitationStatus.AGUARDANDO,
-    dataSolicitacao: '2025-10-02T09:00:00',
-    dataAgendada: '2025-11-12',
-    observacoes: 'Preferência para coleta pela manhã',
-    itens: [
-      {
-        id: 5,
-        tipo: MaterialType.PLASTICO,
-        quantidadeEstimada: 6,
-        estado: MaterialState.BOM
-      },
-      {
-        id: 6,
-        tipo: MaterialType.VIDRO,
-        quantidadeEstimada: 4,
-        estado: MaterialState.OTIMO
-      },
-      {
-        id: 7,
-        tipo: MaterialType.PAPEL,
-        quantidadeEstimada: 2,
-        estado: MaterialState.BOM
-      }
-    ],
-    usuario: {
-      id: 3,
-      nomeUsuario: 'Carlos Oliveira',
-      endereco: {
-        logradouro: 'Rua XV de Novembro',
-        numero: '789',
-        bairro: 'Bucarein',
-        cidade: 'Joinville',
-        estado: 'SC'
-      }
-    }
-  }
-];
 
 export const CollectorSolicitationsPage = () => {
   const { user } = useAuth();
   const [solicitations, setSolicitations] = useState<SolicitacaoColeta[]>([]);
   const [filteredSolicitations, setFilteredSolicitations] = useState<SolicitacaoColeta[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>('');
   const [filters, setFilters] = useState({
     date: '',
     status: ''
@@ -157,20 +51,20 @@ export const CollectorSolicitationsPage = () => {
 
   const loadSolicitations = async () => {
     setLoading(true);
+    setError('');
     try {
-      // TODO: Integrar com backend
-      // const response = await api.get('/api/solicitacoes');
-      // setSolicitations(response.data);
+      const dados = isCollectorView
+        ? await solicitacaoService.getSolicitacoesAguardando()
+        : await solicitacaoService.getMinhasSolicitacoes();
 
-      // Mock temporário
-      setTimeout(() => {
-        const sortedSolicitations = sortSolicitationsByDate(mockSolicitations);
-        setSolicitations(sortedSolicitations);
-        setFilteredSolicitations(sortedSolicitations);
-        setLoading(false);
-      }, 800);
-    } catch (error) {
-      console.error('Erro ao carregar solicitações:', error);
+      const sortedSolicitations = sortSolicitationsByDate(dados);
+      setSolicitations(sortedSolicitations);
+      setFilteredSolicitations(sortedSolicitations);
+    } catch (err) {
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      console.error('Erro ao carregar solicitações:', err);
+    } finally {
       setLoading(false);
     }
   };
@@ -184,7 +78,7 @@ export const CollectorSolicitationsPage = () => {
 
     if (filters.date) {
       filtered = filtered.filter(s =>
-        s.dataAgendada === filters.date
+        s.dataAgenda === filters.date
       );
     }
 
@@ -203,17 +97,36 @@ export const CollectorSolicitationsPage = () => {
   };
 
   const handleNewSolicitation = async (data: any) => {
-    // TODO: Integrar com backend
-    console.log('Nova solicitação criada:', data);
-    setIsNewSolicitationModalOpen(false);
-    // Recarregar lista
-    await loadSolicitations();
+    try {
+      setLoading(true);
+      setError('');
+
+      // Transformar dados do modal para o formato esperado pelo backend
+      const solicitacaoData = {
+        dataAgenda: data.scheduledDate,
+        observacoes: data.observations || '',
+        itemColeta: data.materials.map((material: any) => ({
+          tipoMaterial: material.tipo,
+          quantidadeEstimada: material.quantidade,
+          qualidade: material.estado
+        }))
+      };
+
+      await solicitacaoService.criar(solicitacaoData);
+      setIsNewSolicitationModalOpen(false);
+
+      // Recarregar lista
+      await loadSolicitations();
+    } catch (err) {
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      console.error('Erro ao criar nova solicitação:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCardAction = async (solicitationId: number, action: 'collect' | 'validate' | 'cancel' | 'edit' | 'viewFeedback') => {
-    // TODO: Integrar com backend
-    console.log(`Ação ${action} para solicitação ${solicitationId}`);
-
     if (action === 'viewFeedback') {
       const solicitation = solicitations.find(s => s.id === solicitationId);
       if (solicitation && solicitation.feedback) {
@@ -227,20 +140,32 @@ export const CollectorSolicitationsPage = () => {
     }
 
     if (action === 'edit') {
-      alert(`Editar solicitação #${solicitationId} (Mock - Integrar com backend)`);
+      // TODO: Implementar modal de edição
+      alert(`Funcionalidade de edição em desenvolvimento`);
       return;
     }
 
-    if (action === 'collect') {
-      alert(`Coleta #${solicitationId} aceita! (Mock - Integrar com backend)`);
-    } else if (action === 'validate') {
-      alert(`Validação da coleta #${solicitationId} iniciada! (Mock - Integrar com backend)`);
-    } else if (action === 'cancel') {
-      alert(`Solicitação #${solicitationId} cancelada! (Mock - Integrar com backend)`);
-    }
+    try {
+      setLoading(true);
+      setError('');
 
-    // Recarregar lista
-    await loadSolicitations();
+      if (action === 'collect') {
+        await solicitacaoService.coletar(solicitationId);
+      } else if (action === 'validate') {
+        await solicitacaoService.finalizar(solicitationId);
+      } else if (action === 'cancel') {
+        await solicitacaoService.cancelar(solicitationId);
+      }
+
+      // Recarregar lista após ação
+      await loadSolicitations();
+    } catch (err) {
+      const errorMsg = getErrorMessage(err);
+      setError(errorMsg);
+      console.error(`Erro ao executar ação ${action}:`, err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
